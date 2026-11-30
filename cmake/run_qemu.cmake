@@ -94,6 +94,7 @@ add_custom_target(run-uefi
         -cdrom "${ISO_FILE}"
         -m 512M
         ${OVMF_ARGS}
+        #-serial stdio
         -debugcon stdio
         -no-reboot
         -no-shutdown

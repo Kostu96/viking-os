@@ -1,6 +1,7 @@
 #include "framebuffer.hpp"
 #include "halt.hpp"
 #include "limine_requests.hpp"
+#include "drivers/uart16550.hpp"
 
 #include "stdio.h"
 
@@ -41,6 +42,14 @@ extern "C" void kernel_main() {
     if (framebuffer_request.response == nullptr || framebuffer_request.response->framebuffer_count < 1) {
         halt();
     }
+
+    using UART = viking::drivers::UART16550;
+    auto com1 = UART::create(UART::Port::COM1);
+    if (!com1.is_valid()) {
+        halt();
+    }
+    com1.write("\x1b[2J\x1b[H"); // clear
+    com1.write("Hello VikingOS!\n");
 
     framebuffer_init(*framebuffer_request.response->framebuffers[0]);
 

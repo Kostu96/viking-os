@@ -1,5 +1,8 @@
 add_executable(kernel
     include/framebuffer.hpp
+    src/arch/x86_64/io.hpp
+    src/drivers/uart16550.cpp
+    src/drivers/uart16550.hpp
     src/framebuffer.cpp
     src/halt.cpp
     src/halt.hpp
@@ -11,6 +14,7 @@ add_executable(kernel
 target_include_directories(kernel PRIVATE
     ${LIMINE_HEADER_INCLUDE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
 set_target_properties(kernel PROPERTIES
