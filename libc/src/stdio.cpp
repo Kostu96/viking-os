@@ -7,7 +7,7 @@ extern "C" {
 #endif
 
 int putchar(int c) {
-    framebuffer_putchar(c);
+    framebuffer_putchar(static_cast<char>(c));
     return c;
 }
 

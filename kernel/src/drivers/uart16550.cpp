@@ -28,7 +28,7 @@ void UART16550::write(const char *str) const noexcept {
 
     for (size_t i = 0; str[i] != '\0'; ++i) {
         if (str[i] == '\n' &&
-            (i == 0 || i > 0 && str[i - 1] != '\r')) {
+            (i == 0 || (i > 0 && str[i - 1] != '\r'))) {
             putc('\r');
         }
         putc(str[i]);

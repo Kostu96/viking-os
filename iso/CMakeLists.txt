@@ -1,33 +1,47 @@
-set(ISO_DIR "${CMAKE_CURRENT_BINARY_DIR}/root")
+set(ISO_ROOT "${CMAKE_CURRENT_BINARY_DIR}/root")
 set(ISO_FILE "${CMAKE_CURRENT_BINARY_DIR}/viking_os.iso")
+set(ISO_TMP "${ISO_FILE}.tmp")
 
-add_custom_target(iso ALL
-    DEPENDS kernel
+set(LIMINE_CONF "${CMAKE_CURRENT_SOURCE_DIR}/limine.conf")
+set(LIMINE_BOOT_FILES
+    "${LIMINE_DIR}/limine-bios.sys"
+    "${LIMINE_DIR}/limine-bios-cd.bin"
+    "${LIMINE_DIR}/limine-uefi-cd.bin"
+)
+set(LIMINE_EFI_FILE "${LIMINE_DIR}/BOOTX64.EFI")
 
-    COMMAND ${CMAKE_COMMAND} -E rm -rf "${ISO_DIR}"
+find_program(XORRISO_EXECUTABLE xorriso REQUIRED)
 
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${ISO_DIR}/boot/limine"
-    COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:kernel>" "${ISO_DIR}/boot/kernel.elf"
-    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/limine.conf" "${ISO_DIR}/limine.conf"
-    COMMAND ${CMAKE_COMMAND} -E copy "${LIMINE_DIR}/limine-bios.sys" "${ISO_DIR}/boot/limine/limine-bios.sys"
-    COMMAND ${CMAKE_COMMAND} -E copy "${LIMINE_DIR}/limine-bios-cd.bin" "${ISO_DIR}/boot/limine/limine-bios-cd.bin"
-    COMMAND ${CMAKE_COMMAND} -E copy "${LIMINE_DIR}/limine-uefi-cd.bin" "${ISO_DIR}/boot/limine/limine-uefi-cd.bin"
+add_custom_command(OUTPUT ${ISO_FILE}
+    DEPENDS
+        kernel
+        ${LIMINE_CONF}
+        ${LIMINE_BOOT_FILES}
+        ${LIMINE_EFI_FILE}
 
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${ISO_DIR}/EFI/BOOT"
-    COMMAND ${CMAKE_COMMAND} -E copy "${LIMINE_DIR}/BOOTX64.EFI" "${ISO_DIR}/EFI/BOOT/BOOTX64.EFI"
+    COMMAND ${CMAKE_COMMAND} -E rm -rf "${ISO_ROOT}"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${ISO_ROOT}/boot/limine" "${ISO_ROOT}/EFI/BOOT"
+    COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:kernel>" "${ISO_ROOT}/boot/kernel.elf"
+    COMMAND ${CMAKE_COMMAND} -E copy "${LIMINE_CONF}" "${ISO_ROOT}/limine.conf"
+    COMMAND ${CMAKE_COMMAND} -E copy ${LIMINE_BOOT_FILES} "${ISO_ROOT}/boot/limine/"
+    COMMAND ${CMAKE_COMMAND} -E copy "${LIMINE_EFI_FILE}" "${ISO_ROOT}/EFI/BOOT/"
 
-    COMMAND xorriso -as mkisofs -R -r -J --hfsplus -apm-block-size 2048
+    COMMAND ${XORRISO_EXECUTABLE} -report_about WARNING
+        -as mkisofs -R -r -J --hfsplus -apm-block-size 2048
         -b boot/limine/limine-bios-cd.bin
         -no-emul-boot -boot-load-size 4 -boot-info-table
         --efi-boot boot/limine/limine-uefi-cd.bin
         -efi-boot-part --efi-boot-image --protective-msdos-label
-        "${ISO_DIR}" -o "${ISO_FILE}"
+        "${ISO_ROOT}" -o "${ISO_TMP}"
 
-    COMMAND "${LIMINE_DIR}/limine" bios-install "${ISO_FILE}"
+    COMMAND ${LIMINE_BIN} bios-install "${ISO_TMP}"
+    
+    COMMAND ${CMAKE_COMMAND} -E rename ${ISO_TMP} ${ISO_FILE}
 
-    BYPRODUCTS "${ISO_FILE}"
     COMMENT "Building bootable ISO with Limine"
     VERBATIM
 )
+
+add_custom_target(iso ALL DEPENDS ${ISO_FILE})
 
 set(ISO_FILE "${ISO_FILE}" PARENT_SCOPE)

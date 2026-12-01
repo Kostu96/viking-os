@@ -11,25 +11,29 @@ add_executable(kernel
     src/limine_requests.hpp
 )
 
-target_include_directories(kernel PRIVATE
+target_include_directories(kernel
+    PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${CMAKE_CURRENT_SOURCE_DIR}/src
+    SYSTEM PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/boot/include
 )
 
 set_target_properties(kernel PROPERTIES
     OUTPUT_NAME kernel.elf
+    LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/linker.ld
 )
 
 target_compile_options(kernel PRIVATE
+    -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Werror
     -mcmodel=kernel
     -mno-red-zone
-    -fno-rtti
+    -mgeneral-regs-only
+    $<$<COMPILE_LANGUAGE:CXX>:-fno-rtti -fno-threadsafe-statics -fno-c++-static-destructors>
 )
 
 target_link_options(kernel PRIVATE
     -nostdlib
-    -nostdlib++
     -static
     -T ${CMAKE_CURRENT_SOURCE_DIR}/linker.ld
 )
