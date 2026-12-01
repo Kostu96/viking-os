@@ -12,16 +12,20 @@ set(CMAKE_ASM_COMPILER_TARGET x86_64-unknown-none-elf)
 set(CMAKE_C_LINKER_TYPE LLD)
 set(CMAKE_CXX_LINKER_TYPE LLD)
 
+set(WARNINGS "-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Werror")
+
 set(CMAKE_C_FLAGS_INIT
-    "-m64 -nostdlib -ffreestanding -fno-stack-protector -mno-red-zone"
+    "-m64 -ffreestanding -fno-stack-protector"
+    ${WARNINGS}
 )
 
 set(CMAKE_CXX_FLAGS_INIT
-    "-m64 -nostdlib -ffreestanding -fno-stack-protector -fno-exceptions -fno-rtti -mno-red-zone"
+    "-m64 -ffreestanding -fno-stack-protector -fno-exceptions"
+    ${WARNINGS}
 )
 
 set(CMAKE_EXE_LINKER_FLAGS_INIT
-    "-m64 -nostdlib -static -fuse-ld=lld"
+    "-m64 -nostdlib -static"
 )
 
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)

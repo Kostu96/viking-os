@@ -5,12 +5,8 @@ set(LIMINE_BIN "${LIMINE_DIR}/limine")
 set(LIMINE_URL
     "https://github.com/Limine-Bootloader/Limine/releases/download/v${LIMINE_VERSION}/limine-binary.tar.xz"
 )
-set(LIMINE_HEADER_URL
-    "https://raw.githubusercontent.com/Limine-Bootloader/limine-protocol/refs/heads/trunk/include/limine.h"
-)
 
 if (NOT EXISTS "${LIMINE_BIN}")
-
     if(NOT EXISTS "${LIMINE_DIR}")
         message(STATUS "Downloading Limine ${LIMINE_VERSION}...")
 
@@ -42,49 +38,21 @@ if (NOT EXISTS "${LIMINE_BIN}")
         if(NOT LIMINE_EXTRACT_RESULT EQUAL 0)
             message(FATAL_ERROR "Failed to extract Limine")
         endif()
-
-        find_program(MAKE_EXECUTABLE make REQUIRED)
-
-        message(STATUS "Building Limine...")
-
-        execute_process(
-            COMMAND "${MAKE_EXECUTABLE}"
-            WORKING_DIRECTORY "${LIMINE_DIR}"
-            RESULT_VARIABLE LIMINE_BUILD_RESULT
-        )
-
-        if(NOT LIMINE_BUILD_RESULT EQUAL 0)
-            message(FATAL_ERROR "Failed to build Limine")
-        endif()
-
     endif()
 
-endif()
+    find_program(MAKE_EXECUTABLE make REQUIRED)
 
-message(STATUS "Limine: ${LIMINE_DIR}")
+    message(STATUS "Building Limine...")
 
-set(LIMINE_EXECUTABLE "${LIMINE_DIR}/limine")
-
-if(NOT EXISTS "${LIMINE_EXECUTABLE}")
-    message(STATUS "Building limine host tool...")
     execute_process(
-        COMMAND make
+        COMMAND "${MAKE_EXECUTABLE}"
         WORKING_DIRECTORY "${LIMINE_DIR}"
         RESULT_VARIABLE LIMINE_BUILD_RESULT
     )
 
     if(NOT LIMINE_BUILD_RESULT EQUAL 0)
-        message(FATAL_ERROR "Failed to build the limine host tool. Make sure 'make' and a C compiler are installed.")
+        message(FATAL_ERROR "Failed to build Limine")
     endif()
 endif()
 
-message(STATUS "Limine executable: ${LIMINE_EXECUTABLE}")
 message(STATUS "Limine: ${LIMINE_BIN}")
-
-file(DOWNLOAD
-    "${LIMINE_HEADER_URL}"
-    "${LIMINE_DIR}/include/limine.h"
-    STATUS LIMINE_HEADER_DOWNLOAD_STATUS
-)
-
-set(LIMINE_HEADER_INCLUDE_DIR "${LIMINE_DIR}/include")

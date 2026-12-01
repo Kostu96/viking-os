@@ -12,9 +12,9 @@ add_executable(kernel
 )
 
 target_include_directories(kernel PRIVATE
-    ${LIMINE_HEADER_INCLUDE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/boot/include
 )
 
 set_target_properties(kernel PROPERTIES
@@ -22,12 +22,14 @@ set_target_properties(kernel PROPERTIES
 )
 
 target_compile_options(kernel PRIVATE
-    -nostdlib
-    -nostdlib++
+    -mcmodel=kernel
+    -mno-red-zone
+    -fno-rtti
 )
 
 target_link_options(kernel PRIVATE
     -nostdlib
+    -nostdlib++
     -static
     -T ${CMAKE_CURRENT_SOURCE_DIR}/linker.ld
 )

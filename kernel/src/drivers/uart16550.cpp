@@ -27,7 +27,8 @@ void UART16550::write(const char *str) const noexcept {
     if (!is_valid()) return;
 
     for (size_t i = 0; str[i] != '\0'; ++i) {
-        if (str[i] == '\n' && i > 0 && str[i - 1] != '\r') {
+        if (str[i] == '\n' &&
+            (i == 0 || i > 0 && str[i - 1] != '\r')) {
             putc('\r');
         }
         putc(str[i]);
@@ -77,7 +78,7 @@ void UART16550::init(uint16_t baud_divisor) noexcept {
     write_reg(Reg::LineControl, LINE_CONTROL_DLAB);
     write_reg(Reg::DivisorLow, static_cast<uint8_t>(baud_divisor & 0xFF));
     write_reg(Reg::DivisorHigh, static_cast<uint8_t>((baud_divisor >> 8) & 0xFF));
-    write_reg(Reg::LineControl, LINE_CONTROL_DATA_BITS7);
+    write_reg(Reg::LineControl, LINE_CONTROL_DATA_BITS8);
     write_reg(Reg::FifoControl, FIFO_CTRL_TRIGGER_14_BYTES | FIFO_CTRL_CLEAR_TRANSMIT |
                                 FIFO_CTRL_CLEAR_RECEIVE | FIFO_CTRL_ENABLE);
 

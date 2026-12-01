@@ -36,6 +36,8 @@ public:
 
     void putc(char c) const noexcept;
 
+    void putint(int i) const noexcept;
+
     void write(const char* str) const noexcept;
 private:
     enum class Reg : uint16_t {

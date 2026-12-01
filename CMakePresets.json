@@ -8,11 +8,11 @@
 
     "configurePresets": [
         {
-            "name": "x86_64-debug",
-            "displayName": "x86-64 Kernel Debug",
+            "name": "x86_64-dbg",
+            "displayName": "x86-64 Debug",
             "generator": "Ninja",
             "binaryDir": "${sourceDir}/build/${presetName}",
-            "toolchainFile": "${sourceDir}/cmake/x86_64-kernel.cmake",
+            "toolchainFile": "${sourceDir}/cmake/x86_64.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug"
             }
@@ -21,8 +21,8 @@
 
     "buildPresets": [
         {
-            "name": "x86_64-debug",
-            "configurePreset": "x86_64-debug"
+            "name": "x86_64-dbg",
+            "configurePreset": "x86_64-dbg"
         }
     ]
 }

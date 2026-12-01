@@ -15,7 +15,6 @@ add_custom_target(iso ALL
 
     COMMAND ${CMAKE_COMMAND} -E make_directory "${ISO_DIR}/EFI/BOOT"
     COMMAND ${CMAKE_COMMAND} -E copy "${LIMINE_DIR}/BOOTX64.EFI" "${ISO_DIR}/EFI/BOOT/BOOTX64.EFI"
-    COMMAND ${CMAKE_COMMAND} -E copy "${LIMINE_DIR}/BOOTIA32.EFI" "${ISO_DIR}/EFI/BOOT/BOOTIA32.EFI"
 
     COMMAND xorriso -as mkisofs -R -r -J --hfsplus -apm-block-size 2048
         -b boot/limine/limine-bios-cd.bin
