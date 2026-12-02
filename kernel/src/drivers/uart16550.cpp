@@ -50,7 +50,7 @@ bool UART16550::probe_loopback() const noexcept {
     constexpr uint8_t pattern = 0x5E;
     constexpr uint32_t poll_limit = 1'000'000;
 
-    write_reg(Reg::ModemControl, MODEL_CONTROL_LOOP);
+    write_reg(Reg::ModemControl, MODEM_CONTROL_LOOP);
     write_reg(Reg::Data, pattern);
 
     bool received = false;
@@ -63,7 +63,7 @@ bool UART16550::probe_loopback() const noexcept {
 
     const bool success = received && read_reg(Reg::Data) == pattern;
     write_reg(Reg::ModemControl,
-        MODEM_CONTROL_DTR | MODEM_CONTROL_RTS | MODEL_CONTROL_OUT1 | MODEL_CONTROL_OUT2);
+        MODEM_CONTROL_DTR | MODEM_CONTROL_RTS | MODEM_CONTROL_OUT1 | MODEM_CONTROL_OUT2);
     return success;
 }
 

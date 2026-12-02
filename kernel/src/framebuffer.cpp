@@ -61,8 +61,8 @@ void putchar(char /*c*/) {
 
 void test_pattern() {
     volatile uint32_t *fb_ptr = static_cast<uint32_t*>(fb_info.ptr);
-    for (size_t y = 0; y < fb_info.height; y++) {
-        for (size_t x = 0; x < fb_info.width; x++) {
+    for (uint32_t y = 0; y < fb_info.height; y++) {
+        for (uint32_t x = 0; x < fb_info.width; x++) {
             uint8_t nX = static_cast<uint8_t>(x * 255 / fb_info.width);
             uint8_t nY = static_cast<uint8_t>(y * 255 / fb_info.height);
             fb_ptr[y * (fb_info.pitch / 4) + x] = fb_pixel(0, nY, nX);

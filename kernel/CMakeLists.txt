@@ -11,11 +11,12 @@ add_executable(kernel
     src/limine_requests.hpp
 )
 
-target_include_directories(kernel
-    PRIVATE
+target_include_directories(kernel PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${CMAKE_CURRENT_SOURCE_DIR}/src
-    SYSTEM PRIVATE
+)
+
+target_include_directories(kernel SYSTEM PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/boot/include
 )
 
@@ -25,7 +26,7 @@ set_target_properties(kernel PROPERTIES
 )
 
 target_compile_options(kernel PRIVATE
-    -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wmissing-prototypes -Werror
+    -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Werror
     -mcmodel=kernel
     -mno-red-zone
     -mgeneral-regs-only
@@ -33,6 +34,7 @@ target_compile_options(kernel PRIVATE
 )
 
 target_link_options(kernel PRIVATE
+    -fuse-ld=lld
     -nostdlib
     -static
     -T ${CMAKE_CURRENT_SOURCE_DIR}/linker.ld

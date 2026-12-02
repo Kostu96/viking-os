@@ -9,9 +9,6 @@ set(CMAKE_C_COMPILER_TARGET x86_64-unknown-none-elf)
 set(CMAKE_CXX_COMPILER_TARGET x86_64-unknown-none-elf)
 set(CMAKE_ASM_COMPILER_TARGET x86_64-unknown-none-elf)
 
-set(CMAKE_C_LINKER_TYPE LLD)
-set(CMAKE_CXX_LINKER_TYPE LLD)
-
 set(CMAKE_C_FLAGS_INIT
     "-ffreestanding -fno-stack-protector"
 )
