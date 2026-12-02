@@ -1,6 +1,6 @@
 #include "framebuffer.hpp"
 
-#include "halt.hpp"
+#include "arch/x86_64/halt.hpp"
 
 namespace {
 
@@ -38,7 +38,7 @@ namespace framebuffer {
 
 void init(const limine_framebuffer& fb) {
     if (fb.memory_model != LIMINE_FRAMEBUFFER_RGB || fb.bpp != 32) {
-        halt();
+        arch::x86_64::halt();
     }
 
     fb_info.ptr = fb.address;

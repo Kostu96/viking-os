@@ -1,11 +1,10 @@
 add_executable(kernel
     include/framebuffer.hpp
+    src/arch/x86_64/halt.hpp
     src/arch/x86_64/io.hpp
     src/drivers/uart16550.cpp
     src/drivers/uart16550.hpp
     src/framebuffer.cpp
-    src/halt.cpp
-    src/halt.hpp
     src/kernel_main.cpp
     src/limine_requests.cpp
     src/limine_requests.hpp

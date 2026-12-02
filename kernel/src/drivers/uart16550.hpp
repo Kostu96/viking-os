@@ -1,7 +1,7 @@
 #pragma once
 #include <stdint.h>
 
-namespace viking::drivers {
+namespace drivers {
 
 class UART16550 {
 public:

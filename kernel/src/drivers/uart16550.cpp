@@ -4,7 +4,7 @@
 
 #include <stddef.h>
 
-namespace viking::drivers {
+namespace drivers {
 
 using namespace arch::x86_64;
 

@@ -1,7 +1,7 @@
 #pragma once
 #include <stdint.h>
 
-namespace viking::arch::x86_64 {
+namespace arch::x86_64 {
 
 inline void outb(uint16_t port, uint8_t value) {
     asm volatile ("outb %0, %1" : : "a"(value), "Nd"(port));
