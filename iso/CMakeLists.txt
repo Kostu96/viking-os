@@ -35,7 +35,7 @@ add_custom_command(OUTPUT ${ISO_FILE}
         "${ISO_ROOT}" -o "${ISO_TMP}"
 
     COMMAND ${LIMINE_BIN} bios-install "${ISO_TMP}"
-    
+
     COMMAND ${CMAKE_COMMAND} -E rename ${ISO_TMP} ${ISO_FILE}
 
     COMMENT "Building bootable ISO with Limine"

@@ -2,10 +2,6 @@
 
 #include <stdint.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 int memcmp(const void* s1, const void* s2, size_t n) {
     const uint8_t *p1 = (const uint8_t*)s1;
     const uint8_t *p2 = (const uint8_t*)s2;
@@ -59,11 +55,7 @@ void* memset(void* a, int c, size_t n) {
 
 size_t strlen(const char* s) {
     size_t len = 0;
-	while (s[len])
-		len++;
-	return len;
+    while (s[len])
+        len++;
+    return len;
 }
-
-#ifdef __cplusplus
-}
-#endif

@@ -1,4 +1,5 @@
 set(LIMINE_VERSION "12.9.2")
+set(LIMINE_SHA256 "07d01fd0139f76afd510d9a8d7805af730ef7f6a55eb5cf23500f132283829de")
 set(LIMINE_ARCHIVE "${CMAKE_BINARY_DIR}/external/limine-binary.tar.xz")
 set(LIMINE_DIR "${CMAKE_BINARY_DIR}/external/limine-binary")
 set(LIMINE_BIN "${LIMINE_DIR}/limine")
@@ -13,6 +14,7 @@ if (NOT EXISTS "${LIMINE_BIN}")
         file(DOWNLOAD
             "${LIMINE_URL}"
             "${LIMINE_ARCHIVE}"
+            EXPECTED_HASH SHA256=${LIMINE_SHA256}
             STATUS LIMINE_DOWNLOAD_STATUS
         )
 

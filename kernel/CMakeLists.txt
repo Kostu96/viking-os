@@ -25,7 +25,7 @@ set_target_properties(kernel PROPERTIES
 )
 
 target_compile_options(kernel PRIVATE
-    -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Werror
+    -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wmissing-prototypes -Werror
     -mcmodel=kernel
     -mno-red-zone
     -mgeneral-regs-only

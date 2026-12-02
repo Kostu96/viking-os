@@ -27,9 +27,8 @@ void UART16550::write(const char *str) const noexcept {
     if (!is_valid()) return;
 
     for (size_t i = 0; str[i] != '\0'; ++i) {
-        if (str[i] == '\n' &&
-            (i == 0 || (i > 0 && str[i - 1] != '\r'))) {
-            putc('\r');
+        if (str[i] == '\n' && (i == 0 || str[i - 1] != '\r')) {
+            putc('\r'); // TODO(Kostu96): don't do this here, move this out when higher layer exist
         }
         putc(str[i]);
     }
@@ -53,7 +52,7 @@ bool UART16550::probe_loopback() const noexcept {
 
     write_reg(Reg::ModemControl, MODEL_CONTROL_LOOP);
     write_reg(Reg::Data, pattern);
-    
+
     bool received = false;
     for (uint32_t i = 0; i < poll_limit; ++i) {
         if ((read_reg(Reg::LineStatus) & LINE_STATUS_DR) == LINE_STATUS_DR) {

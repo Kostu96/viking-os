@@ -36,8 +36,6 @@ public:
 
     void putc(char c) const noexcept;
 
-    void putint(int i) const noexcept;
-
     void write(const char* str) const noexcept;
 private:
     enum class Reg : uint16_t {
@@ -68,9 +66,9 @@ private:
     enum ModemControlBits : uint8_t {
         MODEM_CONTROL_DTR  = 1 << 0,
         MODEM_CONTROL_RTS  = 1 << 1,
-        MODEL_CONTROL_OUT1 = 1 << 2,
-        MODEL_CONTROL_OUT2 = 1 << 3,
-        MODEL_CONTROL_LOOP = 1 << 4,
+        MODEM_CONTROL_OUT1 = 1 << 2,
+        MODEM_CONTROL_OUT2 = 1 << 3,
+        MODEM_CONTROL_LOOP = 1 << 4,
     };
 
     enum FifoControlBits : uint8_t {

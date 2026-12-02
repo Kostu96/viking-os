@@ -2,15 +2,7 @@
 
 #include "framebuffer.hpp"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 int putchar(int c) {
-    framebuffer_putchar(static_cast<char>(c));
+    framebuffer::putchar(static_cast<char>(c));
     return c;
 }
-
-#ifdef __cplusplus
-}
-#endif

@@ -1,6 +1,12 @@
 #pragma once
 #include <limine.h>
 
-void framebuffer_init(const limine_framebuffer& fb);
+namespace framebuffer {
 
-void framebuffer_putchar(char c);
+void init(const limine_framebuffer& fb);
+
+void putchar(char c);
+
+void test_pattern();
+
+}
