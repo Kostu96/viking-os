@@ -1,4 +1,6 @@
 add_executable(kernel
+    include/kstd/array.hpp
+    include/kstd/span.hpp
     include/framebuffer.hpp
     src/arch/x86_64/halt.hpp
     src/arch/x86_64/io.hpp
@@ -8,6 +10,8 @@ add_executable(kernel
     src/kernel_main.cpp
     src/limine_requests.cpp
     src/limine_requests.hpp
+    src/physical_memory_manager.cpp
+    src/physical_memory_manager.hpp
 )
 
 target_include_directories(kernel PRIVATE

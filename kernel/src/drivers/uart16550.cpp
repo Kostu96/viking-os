@@ -23,6 +23,29 @@ void UART16550::putc(char c) const noexcept {
     write_reg(Reg::Data, static_cast<uint8_t>(c));
 }
 
+void UART16550::put_u64(uint64_t value) const noexcept {
+    char buffer[20];
+    size_t index = sizeof(buffer);
+    do {
+        buffer[--index] = '0' + (value % 10);
+        value /= 10;
+    } while (value > 0);
+
+    while (index < sizeof(buffer)) {
+        putc(buffer[index++]);
+    }
+}
+
+void UART16550::put_u64_hex(uint64_t value) const noexcept {
+    constexpr char digits[] = "0123456789ABCDEF";
+
+    write("0x");
+    for (int i = 15; i >= 0; --i) {
+        const auto digit = (value >> (i * 4)) & 0xF;
+        putc(digits[digit]);
+    }
+}
+
 void UART16550::write(const char *str) const noexcept {
     if (!is_valid()) return;
 
