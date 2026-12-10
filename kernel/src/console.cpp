@@ -18,6 +18,7 @@ namespace console {
 void initialize() {
     com1 = UART::create(UART::Port::COM1);
     if (!com1.is_valid()) {
+        // TODO(Kostu96): when COM1 missing and other sinks (eg. framebuffer) are in place skip instead of halt
         arch::x86_64::halt();
     }
 
@@ -47,7 +48,7 @@ void put_u64_hex(uint64_t value) {
     }
 }
 
-void write(const char *str) {
+void write(const char* str) {
     if (!com1.is_valid()) return;
 
     for (size_t i = 0; str[i] != '\0'; ++i) {

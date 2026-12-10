@@ -1,5 +1,15 @@
 #include "limine_requests.hpp"
 
+namespace {
+
+__attribute__((used, section(".limine_requests_start")))
+volatile uint64_t requests_start_marker[] = LIMINE_REQUESTS_START_MARKER;
+
+__attribute__((used, section(".limine_requests_end")))
+volatile uint64_t requests_end_marker[] = LIMINE_REQUESTS_END_MARKER;
+
+}
+
 namespace limine {
 
 __attribute__((used, section(".limine_requests")))
@@ -25,11 +35,5 @@ volatile struct limine_framebuffer_request framebuffer_request = {
     .revision = 0,
     .response = nullptr
 };
-
-__attribute__((used, section(".limine_requests_start")))
-static volatile uint64_t requests_start_marker[] = LIMINE_REQUESTS_START_MARKER;
-
-__attribute__((used, section(".limine_requests_end")))
-static volatile uint64_t requests_end_marker[] = LIMINE_REQUESTS_END_MARKER;
 
 }

@@ -2,8 +2,6 @@
 
 #include "arch/x86_64/io.hpp"
 
-#include <stddef.h>
-
 namespace drivers {
 
 using namespace arch::x86_64;

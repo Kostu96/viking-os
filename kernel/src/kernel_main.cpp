@@ -21,7 +21,7 @@ void initialize_physical_memory_manager(kstd::Span<limine_memmap_entry*> memmap_
     size_t num_usable_regions = 0;
     console::write("Memory Map\n");
     console::write("  BASE:            |   LENGTH:          |   TYPE:\n");
-    for (auto entry : memmap_entries) {
+    for (const auto* entry : memmap_entries) {
         console::put_u64_hex(entry->base);
         console::write(" | ");
         console::put_u64_hex(entry->length);
@@ -71,16 +71,16 @@ void initialize_physical_memory_manager(kstd::Span<limine_memmap_entry*> memmap_
         arch::x86_64::halt();
     }
 
-    uint64_t hhdm_offset = limine::hhdm_request.response->offset;
+    const uint64_t hhdm_offset = limine::hhdm_request.response->offset;
     console::write("HHDM Offset: ");
     console::put_u64_hex(hhdm_offset);
     console::write("\n");
 
-    kstd::Span<physical_memory_manager::MemoryMapEntry> memory_regions(
+    const kstd::Span<physical_memory_manager::MemoryMapEntry> memory_regions(
         reinterpret_cast<physical_memory_manager::MemoryMapEntry*>(scratch_region->base + hhdm_offset),
         num_usable_regions);
     size_t index = 0;
-    for (auto entry : memmap_entries) {
+    for (const auto* entry : memmap_entries) {
         if (entry->type == LIMINE_MEMMAP_USABLE) {
             memory_regions[index].base = entry->base;
             memory_regions[index].length = entry->length;
@@ -92,7 +92,7 @@ void initialize_physical_memory_manager(kstd::Span<limine_memmap_entry*> memmap_
 }
 
 void run_global_constructors() noexcept {
-    for (auto init = __init_array_start; init != __init_array_end; ++init) {
+    for (auto* init = __init_array_start; init != __init_array_end; ++init) {
         (*init)();
     }
 }
@@ -103,7 +103,7 @@ extern "C" void kernel_main() {
     console::initialize();
     console::write("Hello VikingOS!\n");
 
-    if (LIMINE_BASE_REVISION_SUPPORTED(limine::base_revision) == false) {
+    if (!LIMINE_BASE_REVISION_SUPPORTED(limine::base_revision)) {
         console::write("Limine base revision not supported!\n");
         arch::x86_64::halt();
     }
