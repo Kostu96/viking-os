@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  LLVM_VERSION: 21
+
+jobs:
+  build-and-boot:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install dependencies
+        run: |
+          wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc > /dev/null
+          echo "deb http://apt.llvm.org/noble/ llvm-toolchain-noble-${LLVM_VERSION} main" | sudo tee /etc/apt/sources.list.d/llvm.list
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang-${LLVM_VERSION} clang-tidy-${LLVM_VERSION} lld-${LLVM_VERSION} \
+            ninja-build xorriso qemu-system-x86 ovmf
+          echo "/usr/lib/llvm-${LLVM_VERSION}/bin" >> "$GITHUB_PATH"
+
+      - name: Configure
+        run: cmake --preset x86_64-dbg -DCLANG_TIDY_WARNINGS_AS_ERRORS=ON
+
+      - name: Build
+        run: cmake --build --preset x86_64-dbg
+
+      - name: Boot in QEMU
+        run: |
+          cp /usr/share/OVMF/OVMF_VARS_4M.fd ovmf_vars.fd
+          qemu-system-x86_64 \
+            -cpu max \
+            -m 512M \
+            -cdrom build/x86_64-dbg/iso/viking_os.iso \
+            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+            -drive if=pflash,format=raw,file=ovmf_vars.fd \
+            -display none \
+            -serial file:serial.log \
+            -no-reboot &
+          qemu_pid=$!
+
+          # The kernel ends in panic() and halts, so QEMU never exits on its own.
+          for _ in $(seq 120); do
+            grep -q "PANIC:" serial.log 2>/dev/null && break
+            sleep 1
+          done
+          kill "$qemu_pid" || true
+
+          cat serial.log
+          grep -q "Hello VikingOS!" serial.log
