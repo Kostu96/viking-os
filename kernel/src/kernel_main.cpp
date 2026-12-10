@@ -5,8 +5,6 @@
 #include "limine_requests.hpp"
 #include "physical_memory_manager.hpp"
 
-#include "stdio.h"
-
 #include <stddef.h>
 
 using InitFunction = void (*)();

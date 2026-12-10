@@ -1,12 +1,14 @@
 add_executable(kernel
     include/kstd/array.hpp
     include/kstd/span.hpp
-    include/framebuffer.hpp
     src/arch/x86_64/halt.hpp
     src/arch/x86_64/io.hpp
     src/drivers/uart16550.cpp
     src/drivers/uart16550.hpp
+    src/libk/string.c
+    src/libk/string.h
     src/framebuffer.cpp
+    src/framebuffer.hpp
     src/kernel_main.cpp
     src/limine_requests.cpp
     src/limine_requests.hpp
