@@ -33,3 +33,13 @@ cmake --build --preset x86_64-dbg --target run-uefi
 ```
 
 On WSL the QEMU window needs WSLg. KVM is used when available; otherwise QEMU falls back to TCG.
+
+### KVM
+
+KVM needs read/write access to `/dev/kvm`, which is restricted to the `kvm` group. Without it, configure reports `QEMU: KVM unavailable` even when KVM is supported. Add your user to the group:
+
+```sh
+sudo usermod -aG kvm $USER
+```
+
+Then log out and back in (on WSL: `wsl --terminate <distro>` from Windows) and re-run `cmake --preset x86_64-dbg`, since KVM is detected at configure time. It should report `QEMU: KVM acceleration enabled`.
