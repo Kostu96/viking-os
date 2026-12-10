@@ -14,6 +14,7 @@ add_executable(kernel
     src/kernel_main.cpp
     src/limine_requests.cpp
     src/limine_requests.hpp
+    src/panic.hpp
     src/physical_memory_manager.cpp
     src/physical_memory_manager.hpp
 )

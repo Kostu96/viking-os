@@ -11,7 +11,7 @@ struct MemoryRegion {
     uint8_t* bitmap;
 };
 
-}
+} // namespace
 
 namespace physical_memory_manager {
 
@@ -19,4 +19,4 @@ void initialize(kstd::Span<const MemoryMapEntry> /*memmap_entries*/, uint64_t /*
 
 }
 
-}
+} // namespace physical_memory_manager

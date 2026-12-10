@@ -1,8 +1,8 @@
-#include "arch/x86_64/halt.hpp"
 #include "console.hpp"
 #include "framebuffer.hpp"
 #include "kstd/span.hpp"
 #include "limine_requests.hpp"
+#include "panic.hpp"
 #include "physical_memory_manager.hpp"
 
 #include <stddef.h>
@@ -19,16 +19,13 @@ namespace {
 void initialize_physical_memory_manager(kstd::Span<limine_memmap_entry*> memmap_entries) {
     const limine_memmap_entry* scratch_region = nullptr;
     size_t num_usable_regions = 0;
-    console::write("Memory Map\n");
-    console::write("  BASE:            |   LENGTH:          |   TYPE:\n");
+    console::println("Memory Map");
+    console::println(" BASE:             | LENGTH:    | TYPE:");
     for (const auto* entry : memmap_entries) {
-        console::put_u64_hex(entry->base);
-        console::write(" | ");
-        console::put_u64_hex(entry->length);
-        console::write(" | ");
+        const char* type_str = nullptr;
         switch (entry->type) {
             case LIMINE_MEMMAP_USABLE:
-                console::write("USABLE");
+                type_str = "USABLE";
                 num_usable_regions++;
                 if (scratch_region == nullptr) {
                     if (entry->length > memmap_entries.size() * sizeof(physical_memory_manager::MemoryMapEntry)) {
@@ -37,44 +34,41 @@ void initialize_physical_memory_manager(kstd::Span<limine_memmap_entry*> memmap_
                 }
             break;
             case LIMINE_MEMMAP_RESERVED:
-                console::write("RESERVED");
+                type_str = "RESERVED";
             break;
             case LIMINE_MEMMAP_ACPI_RECLAIMABLE:
-                console::write("ACPI_RECLAIMABLE");
+                type_str = "ACPI_RECLAIMABLE";
             break;
             case LIMINE_MEMMAP_ACPI_NVS:
-                console::write("ACPI_NVS");
+                type_str = "ACPI_NVS";
             break;
             case LIMINE_MEMMAP_BAD_MEMORY:
-                console::write("BAD_MEMORY");
+                type_str = "BAD_MEMORY";
             break;
             case LIMINE_MEMMAP_BOOTLOADER_RECLAIMABLE:
-                console::write("BOOTLOADER_RECLAIMABLE");
+                type_str = "BOOTLOADER_RECLAIMABLE";
             break;
             case LIMINE_MEMMAP_EXECUTABLE_AND_MODULES:
-                console::write("EXECUTABLE_AND_MODULES");
+                type_str = "EXECUTABLE_AND_MODULES";
             break;
             case LIMINE_MEMMAP_FRAMEBUFFER:
-                console::write("FRAMEBUFFER");
+                type_str = "FRAMEBUFFER";
             break;
             case LIMINE_MEMMAP_RESERVED_MAPPED:
-                console::write("RESERVED_MAPPED");
+                type_str = "RESERVED_MAPPED";
             break;
             default:
-                console::write("Limine memmap entry unknown type!\n");
-                arch::x86_64::halt();
+                panic("Limine memmap entry unknown type!");
         }
-        console::write("\n");
+        console::println(console::Hex{entry->base}, " | ", console::Dec{entry->length, 10}, " | ", type_str);
     }
+
     if (scratch_region == nullptr) {
-        console::write("Could not find suitable memory region for scratch!\n");
-        arch::x86_64::halt();
+        panic("Could not find suitable memory region for scratch!");
     }
 
     const uint64_t hhdm_offset = limine::hhdm_request.response->offset;
-    console::write("HHDM Offset: ");
-    console::put_u64_hex(hhdm_offset);
-    console::write("\n");
+    console::println("HHDM Offset: ", console::Hex{hhdm_offset});
 
     const kstd::Span<physical_memory_manager::MemoryMapEntry> memory_regions(
         reinterpret_cast<physical_memory_manager::MemoryMapEntry*>(scratch_region->base + hhdm_offset),
@@ -97,25 +91,22 @@ void run_global_constructors() noexcept {
     }
 }
 
-}
+} // namespace
 
 extern "C" void kernel_main() {
     console::initialize();
-    console::write("Hello VikingOS!\n");
+    console::println("Hello VikingOS!");
 
     if (!LIMINE_BASE_REVISION_SUPPORTED(limine::base_revision)) {
-        console::write("Limine base revision not supported!\n");
-        arch::x86_64::halt();
+        panic("Limine base revision not supported!");
     }
 
     if (limine::hhdm_request.response == nullptr) {
-        console::write("Limine HHDM request does not have a response!\n");
-        arch::x86_64::halt();
+        panic("Limine HHDM request does not have a response!");
     }
 
     if (limine::memmap_request.response == nullptr || limine::memmap_request.response->entry_count < 1) {
-        console::write("Limine memmap request does not have a response!\n");
-        arch::x86_64::halt();
+        panic("Limine memmap request does not have a response!");
     }
 
     initialize_physical_memory_manager(
@@ -126,12 +117,11 @@ extern "C" void kernel_main() {
     run_global_constructors();
 
     if (limine::framebuffer_request.response == nullptr || limine::framebuffer_request.response->framebuffer_count < 1) {
-        console::write("Limine framebuffer request does not have a response!\n");
-        arch::x86_64::halt();
+        panic("Limine framebuffer request does not have a response!");
     }
 
-    framebuffer::init(*limine::framebuffer_request.response->framebuffers[0]);
+    framebuffer::initialize(*limine::framebuffer_request.response->framebuffers[0]);
     framebuffer::test_pattern();
 
-    arch::x86_64::halt();
+    panic("End of kernel_main!");
 }

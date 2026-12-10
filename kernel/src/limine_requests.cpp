@@ -8,7 +8,7 @@ volatile uint64_t requests_start_marker[] = LIMINE_REQUESTS_START_MARKER;
 __attribute__((used, section(".limine_requests_end")))
 volatile uint64_t requests_end_marker[] = LIMINE_REQUESTS_END_MARKER;
 
-}
+} // namespace
 
 namespace limine {
 
@@ -36,4 +36,4 @@ volatile struct limine_framebuffer_request framebuffer_request = {
     .response = nullptr
 };
 
-}
+} // namespace limine

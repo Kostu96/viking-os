@@ -12,6 +12,7 @@ Checks: >
   -cppcoreguidelines-avoid-non-const-global-variables,
   -cppcoreguidelines-c-copy-assignment-signature,
   -cppcoreguidelines-explicit-virtual-functions,
+  -cppcoreguidelines-init-variables,
   -cppcoreguidelines-macro-to-enum,
   -cppcoreguidelines-narrowing-conversions,
   -cppcoreguidelines-noexcept-destructor,
@@ -28,6 +29,7 @@ Checks: >
   -cppcoreguidelines-use-default-member-init,
   -cppcoreguidelines-use-enum-class,
   google-explicit-constructor,
+  llvm-namespace-comment,
   misc-*,
   -misc-non-private-member-variables-in-classes,
   modernize-*,
@@ -52,6 +54,8 @@ HeaderFilterRegex: '/kernel/(src|include)/'
 
 CheckOptions:
   bugprone-reserved-identifier.AllowedIdentifiers: '__init_array_start;__init_array_end'
+  llvm-namespace-comment.ShortNamespaceLines: 1
+  llvm-namespace-comment.SpacesBeforeComments: 1
   misc-const-correctness.WarnPointersAsValues: false
   misc-include-cleaner.MissingIncludes: false
   readability-identifier-naming.NamespaceCase: lower_case

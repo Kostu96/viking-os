@@ -1,6 +1,6 @@
 #include "framebuffer.hpp"
 
-#include "arch/x86_64/halt.hpp"
+#include "panic.hpp"
 
 namespace {
 
@@ -11,18 +11,18 @@ struct FramebufferInfo {
     };
 
     void* ptr = nullptr;
-    uint32_t width;
-    uint32_t height;
-    uint32_t pitch;
-    ChannelInfo red;
-    ChannelInfo green;
-    ChannelInfo blue;
+    uint32_t width{};
+    uint32_t height{};
+    uint32_t pitch{};
+    ChannelInfo red{};
+    ChannelInfo green{};
+    ChannelInfo blue{};
 };
 
-FramebufferInfo fb_info;
+constinit FramebufferInfo fb_info;
 
 uint32_t fb_channel(uint8_t value, uint8_t mask_size, uint8_t mask_shift) {
-    uint64_t max = (static_cast<uint64_t>(1) << mask_size) - 1;
+    const uint64_t max = (static_cast<uint64_t>(1) << mask_size) - 1;
     return static_cast<uint32_t>((value * max / 255) << mask_shift);
 }
 
@@ -32,13 +32,13 @@ uint32_t fb_pixel(uint8_t red, uint8_t green, uint8_t blue) {
          | fb_channel(blue, fb_info.blue.mask_size, fb_info.blue.mask_shift);
 }
 
-}
+} // namespace
 
 namespace framebuffer {
 
-void init(const limine_framebuffer& fb) {
+void initialize(const limine_framebuffer& fb) {
     if (fb.memory_model != LIMINE_FRAMEBUFFER_RGB || fb.bpp != 32) {
-        arch::x86_64::halt();
+        panic("framebuffer is not 32 but RGB!");
     }
 
     fb_info.ptr = fb.address;
@@ -63,11 +63,11 @@ void test_pattern() {
     volatile uint32_t *fb_ptr = static_cast<uint32_t*>(fb_info.ptr);
     for (uint32_t y = 0; y < fb_info.height; y++) {
         for (uint32_t x = 0; x < fb_info.width; x++) {
-            uint8_t nX = static_cast<uint8_t>(x * 255 / fb_info.width);
-            uint8_t nY = static_cast<uint8_t>(y * 255 / fb_info.height);
-            fb_ptr[y * (fb_info.pitch / 4) + x] = fb_pixel(0, nY, nX);
+            const auto n_x = static_cast<uint8_t>(x * 255 / fb_info.width);
+            const auto n_y = static_cast<uint8_t>(y * 255 / fb_info.height);
+            fb_ptr[y * (fb_info.pitch / 4) + x] = fb_pixel(0, n_y, n_x);
         }
     }
 }
 
-}
+} // namespace framebuffer

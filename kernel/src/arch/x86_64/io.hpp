@@ -13,4 +13,4 @@ inline uint8_t inb(uint16_t port) {
     return ret;
 }
 
-}
+} // namespace arch::x86_64

@@ -3,10 +3,10 @@
 
 namespace framebuffer {
 
-void init(const limine_framebuffer& fb);
+void initialize(const limine_framebuffer& fb);
 
 void putchar(char c);
 
 void test_pattern();
 
-}
+} // namespace framebuffer

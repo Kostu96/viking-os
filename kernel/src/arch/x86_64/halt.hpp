@@ -9,4 +9,4 @@ __attribute__((noreturn)) inline void halt() {
     }
 }
 
-}
+} // namespace arch::x86_64

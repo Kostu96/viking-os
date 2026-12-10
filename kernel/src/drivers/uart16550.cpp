@@ -84,4 +84,4 @@ uint8_t UART16550::read_reg(Reg reg) const noexcept {
     return inb(port);
 }
 
-}
+} // namespace drivers

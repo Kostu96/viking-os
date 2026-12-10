@@ -11,7 +11,14 @@ using UART = drivers::UART16550;
 
 constinit UART com1;
 
+void putc(char c) {
+    if (c == '\n') {
+        com1.write(static_cast<uint8_t>('\r'));
+    }
+    com1.write(static_cast<uint8_t>(c));
 }
+
+} // namespace
 
 namespace console {
 
@@ -22,41 +29,67 @@ void initialize() {
         arch::x86_64::halt();
     }
 
-    write("\x1b[2J\x1b[H"); // clear
+    print("\x1b[2J\x1b[H"); // clear
 }
 
-void put_u64(uint64_t value) {
+namespace detail {
+
+void put(char c) {
+    putc(c);
+}
+
+void put(bool value) {
+    put(value ? "true" : "false");
+}
+
+void put(const char* str) {
+    if (str == nullptr) {
+        str = "(null)";
+    }
+    for (; *str != '\0'; ++str) {
+        putc(*str);
+    }
+}
+
+void put(Hex hex) {
+    constexpr char hex_digits[] = "0123456789ABCDEF";
+    constexpr int max_digits = 16;
+
+    int count = hex.digits < max_digits ? hex.digits : max_digits;
+    if (count == 0) {
+        count = 1;
+        while (count < max_digits && (hex.value >> (count * 4)) != 0) {
+            ++count;
+        }
+    }
+
+    put("0x");
+    for (int i = count - 1; i >= 0; --i) {
+        putc(hex_digits[(hex.value >> (i * 4)) & 0xF]);
+    }
+}
+
+void put(Dec dec) {
     char buffer[20];
     size_t index = sizeof(buffer);
+    uint64_t value = dec.magnitude;
     do {
-        buffer[--index] = '0' + (value % 10);
+        buffer[--index] = static_cast<char>('0' + (value % 10));
         value /= 10;
     } while (value > 0);
 
+    const size_t length = sizeof(buffer) - index + (dec.negative ? 1 : 0);
+    for (size_t pad = length; pad < dec.width; ++pad) {
+        putc(' ');
+    }
+    if (dec.negative) {
+        putc('-');
+    }
     while (index < sizeof(buffer)) {
-        com1.write(static_cast<uint8_t>(buffer[index++]));
+        putc(buffer[index++]);
     }
 }
 
-void put_u64_hex(uint64_t value) {
-    constexpr char digits[] = "0123456789ABCDEF";
+} // namespace detail
 
-    write("0x");
-    for (int i = 15; i >= 0; --i) {
-        const auto digit = (value >> (i * 4)) & 0xF;
-        com1.write(static_cast<uint8_t>(digits[digit]));
-    }
-}
-
-void write(const char* str) {
-    if (!com1.is_valid()) return;
-
-    for (size_t i = 0; str[i] != '\0'; ++i) {
-        if (str[i] == '\n' && (i == 0 || str[i - 1] != '\r')) {
-            com1.write(static_cast<uint8_t>('\r'));
-        }
-        com1.write(static_cast<uint8_t>(str[i]));
-    }
-}
-
-}
+} // namespace console

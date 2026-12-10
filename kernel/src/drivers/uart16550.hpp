@@ -92,4 +92,4 @@ private:
     uint16_t base_ = 0;
 };
 
-}
+} // namespace drivers

@@ -12,4 +12,4 @@ struct MemoryMapEntry {
 
 void initialize(kstd::Span<const MemoryMapEntry> memmap_entries, uint64_t hhdm_offset);
 
-}
+} // namespace physical_memory_manager
