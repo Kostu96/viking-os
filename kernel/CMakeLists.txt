@@ -7,6 +7,8 @@ add_executable(kernel
     src/drivers/uart16550.hpp
     src/libk/string.c
     src/libk/string.h
+    src/console.cpp
+    src/console.hpp
     src/framebuffer.cpp
     src/framebuffer.hpp
     src/kernel_main.cpp

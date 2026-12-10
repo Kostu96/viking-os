@@ -14,47 +14,13 @@ UART16550 UART16550::create(Port port, BaudRate baud) noexcept {
     return uart;
 }
 
-void UART16550::putc(char c) const noexcept {
+void UART16550::write(uint8_t c) const noexcept {
     if (!is_valid()) return;
 
     while ((read_reg(Reg::LineStatus) & LINE_STATUS_THRE) == 0) {
         asm volatile("pause");
     }
-    write_reg(Reg::Data, static_cast<uint8_t>(c));
-}
-
-void UART16550::put_u64(uint64_t value) const noexcept {
-    char buffer[20];
-    size_t index = sizeof(buffer);
-    do {
-        buffer[--index] = '0' + (value % 10);
-        value /= 10;
-    } while (value > 0);
-
-    while (index < sizeof(buffer)) {
-        putc(buffer[index++]);
-    }
-}
-
-void UART16550::put_u64_hex(uint64_t value) const noexcept {
-    constexpr char digits[] = "0123456789ABCDEF";
-
-    write("0x");
-    for (int i = 15; i >= 0; --i) {
-        const auto digit = (value >> (i * 4)) & 0xF;
-        putc(digits[digit]);
-    }
-}
-
-void UART16550::write(const char *str) const noexcept {
-    if (!is_valid()) return;
-
-    for (size_t i = 0; str[i] != '\0'; ++i) {
-        if (str[i] == '\n' && (i == 0 || str[i - 1] != '\r')) {
-            putc('\r'); // TODO(Kostu96): don't do this here, move this out when higher layer exist
-        }
-        putc(str[i]);
-    }
+    write_reg(Reg::Data, c);
 }
 
 bool UART16550::probe_scratch() const noexcept {
