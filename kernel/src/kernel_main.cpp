@@ -58,7 +58,7 @@ void initialize_physical_memory_manager(kstd::Span<limine_memmap_entry*> memmap_
                 type_str = "RESERVED_MAPPED";
             break;
             default:
-                panic("Limine memmap entry unknown type!");
+                type_str = "Unknown";
         }
         console::println(console::Hex{entry->base}, " | ", console::Dec{entry->length, 10}, " | ", type_str);
     }
