@@ -20,7 +20,7 @@ void initialize_physical_memory_manager(kstd::Span<limine_memmap_entry*> memmap_
     const limine_memmap_entry* scratch_region = nullptr;
     size_t num_usable_regions = 0;
     console::println("Memory Map");
-    console::println(" BASE:             | LENGTH:    | TYPE:");
+    console::println(" BASE:             | LENGTH:            | TYPE:");
     for (const auto* entry : memmap_entries) {
         const char* type_str = nullptr;
         switch (entry->type) {
@@ -60,7 +60,7 @@ void initialize_physical_memory_manager(kstd::Span<limine_memmap_entry*> memmap_
             default:
                 type_str = "Unknown";
         }
-        console::println(console::Hex{entry->base}, " | ", console::Dec{entry->length, 10}, " | ", type_str);
+        console::println(console::Hex{entry->base}, " | ", console::Hex{entry->length}, " | ", type_str);
     }
 
     if (scratch_region == nullptr) {
@@ -86,6 +86,8 @@ void initialize_physical_memory_manager(kstd::Span<limine_memmap_entry*> memmap_
 }
 
 void run_global_constructors() noexcept {
+    // Redundant for kernel code: -Wglobal-constructors (with -Werror) rejects any global that
+    // needs dynamic initialization, so .init_array stays empty. Kept for sanity.
     for (auto* init = __init_array_start; init != __init_array_end; ++init) {
         (*init)();
     }
@@ -94,6 +96,8 @@ void run_global_constructors() noexcept {
 } // namespace
 
 extern "C" void kernel_main() {
+    run_global_constructors();
+
     console::initialize();
     console::println("Hello VikingOS!");
 
@@ -113,8 +117,6 @@ extern "C" void kernel_main() {
         kstd::Span<limine_memmap_entry*>(
             limine::memmap_request.response->entries,
             limine::memmap_request.response->entry_count));
-
-    run_global_constructors();
 
     if (limine::framebuffer_request.response == nullptr || limine::framebuffer_request.response->framebuffer_count < 1) {
         panic("Limine framebuffer request does not have a response!");

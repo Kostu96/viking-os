@@ -38,7 +38,7 @@ namespace framebuffer {
 
 void initialize(const limine_framebuffer& fb) {
     if (fb.memory_model != LIMINE_FRAMEBUFFER_RGB || fb.bpp != 32) {
-        panic("framebuffer is not 32 but RGB!");
+        panic("framebuffer is not 32bpp RGB!");
     }
 
     fb_info.ptr = fb.address;

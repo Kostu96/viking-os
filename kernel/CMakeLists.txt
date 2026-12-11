@@ -38,7 +38,8 @@ target_compile_options(kernel PRIVATE
     -mcmodel=kernel
     -mno-red-zone
     -mgeneral-regs-only
-    $<$<COMPILE_LANGUAGE:CXX>:-fno-rtti -fno-threadsafe-statics -fno-c++-static-destructors>
+    -fno-omit-frame-pointer
+    $<$<COMPILE_LANGUAGE:CXX>:-fno-rtti -fno-threadsafe-statics -fno-c++-static-destructors -Wglobal-constructors>
 )
 
 target_link_options(kernel PRIVATE

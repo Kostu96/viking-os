@@ -1,7 +1,8 @@
 set(LIMINE_VERSION "12.9.2")
 set(LIMINE_SHA256 "07d01fd0139f76afd510d9a8d7805af730ef7f6a55eb5cf23500f132283829de")
-set(LIMINE_ARCHIVE "${CMAKE_BINARY_DIR}/external/limine-binary.tar.xz")
-set(LIMINE_DIR "${CMAKE_BINARY_DIR}/external/limine-binary")
+set(LIMINE_ROOT "${CMAKE_BINARY_DIR}/external/limine-${LIMINE_VERSION}")
+set(LIMINE_ARCHIVE "${LIMINE_ROOT}/limine-binary.tar.xz")
+set(LIMINE_DIR "${LIMINE_ROOT}/limine-binary")
 set(LIMINE_BIN "${LIMINE_DIR}/limine")
 set(LIMINE_URL
     "https://github.com/Limine-Bootloader/Limine/releases/download/v${LIMINE_VERSION}/limine-binary.tar.xz"
@@ -29,11 +30,9 @@ if (NOT EXISTS "${LIMINE_BIN}")
 
         message(STATUS "Extracting Limine...")
 
-        file(MAKE_DIRECTORY "${LIMINE_DIR}")
-
         execute_process(
             COMMAND "${CMAKE_COMMAND}" -E tar xf "${LIMINE_ARCHIVE}"
-            WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/external"
+            WORKING_DIRECTORY "${LIMINE_ROOT}"
             RESULT_VARIABLE LIMINE_EXTRACT_RESULT
         )
 
