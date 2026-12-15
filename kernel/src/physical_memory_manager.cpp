@@ -1,5 +1,7 @@
 #include "physical_memory_manager.hpp"
 
+namespace physical_memory_manager {
+
 namespace {
     
 //constexpr uint64_t PAGE_SIZE = 4096;
@@ -12,8 +14,6 @@ struct MemoryRegion {
 };
 
 } // namespace
-
-namespace physical_memory_manager {
 
 void initialize(kstd::Span<const MemoryMapEntry> /*memmap_entries*/, uint64_t /*hhdm_offset*/) {
 

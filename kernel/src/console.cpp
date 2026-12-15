@@ -5,6 +5,8 @@
 
 #include <stddef.h>
 
+namespace console {
+
 namespace {
 
 using UART = drivers::UART16550;
@@ -19,8 +21,6 @@ void putc(char c) {
 }
 
 } // namespace
-
-namespace console {
 
 void initialize() {
     com1 = UART::create(UART::Port::COM1);

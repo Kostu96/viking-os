@@ -2,6 +2,8 @@
 
 #include "panic.hpp"
 
+namespace framebuffer {
+
 namespace {
 
 struct FramebufferInfo {
@@ -33,8 +35,6 @@ uint32_t fb_pixel(uint8_t red, uint8_t green, uint8_t blue) {
 }
 
 } // namespace
-
-namespace framebuffer {
 
 void initialize(const limine_framebuffer& fb) {
     if (fb.memory_model != LIMINE_FRAMEBUFFER_RGB || fb.bpp != 32) {

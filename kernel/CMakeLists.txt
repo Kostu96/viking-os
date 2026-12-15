@@ -4,6 +4,9 @@ add_executable(kernel
     src/arch/x86_64/gdt.cpp
     src/arch/x86_64/gdt.hpp
     src/arch/x86_64/halt.hpp
+    src/arch/x86_64/idt.cpp
+    src/arch/x86_64/idt.hpp
+    src/arch/x86_64/interrupts.S
     src/arch/x86_64/io.hpp
     src/drivers/uart16550.cpp
     src/drivers/uart16550.hpp

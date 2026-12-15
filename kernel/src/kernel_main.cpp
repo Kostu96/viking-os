@@ -1,4 +1,5 @@
 #include "arch/x86_64/gdt.hpp"
+#include "arch/x86_64/idt.hpp"
 #include "console.hpp"
 #include "framebuffer.hpp"
 #include "kstd/span.hpp"
@@ -18,6 +19,8 @@ extern "C" {
 namespace {
 
 void initialize_physical_memory_manager(kstd::Span<limine_memmap_entry*> memmap_entries) {
+    using console::Hex;
+    
     const limine_memmap_entry* scratch_region = nullptr;
     size_t num_usable_regions = 0;
     console::println("Memory Map");
@@ -61,7 +64,7 @@ void initialize_physical_memory_manager(kstd::Span<limine_memmap_entry*> memmap_
             default:
                 type_str = "Unknown";
         }
-        console::println(console::Hex{entry->base}, " | ", console::Hex{entry->length}, " | ", type_str);
+        console::println(Hex{entry->base}, " | ", Hex{entry->length}, " | ", type_str);
     }
 
     if (scratch_region == nullptr) {
@@ -69,7 +72,7 @@ void initialize_physical_memory_manager(kstd::Span<limine_memmap_entry*> memmap_
     }
 
     const uint64_t hhdm_offset = limine::hhdm_request.response->offset;
-    console::println("HHDM Offset: ", console::Hex{hhdm_offset});
+    console::println("HHDM Offset: ", Hex{hhdm_offset});
 
     const kstd::Span<physical_memory_manager::MemoryMapEntry> memory_regions(
         reinterpret_cast<physical_memory_manager::MemoryMapEntry*>(scratch_region->base + hhdm_offset),
@@ -98,11 +101,14 @@ void run_global_constructors() noexcept {
 
 extern "C" void kernel_main() {
     arch::x86_64::load_gdt();
+    arch::x86_64::load_idt();
 
     run_global_constructors();
 
     console::initialize();
     console::println("Hello VikingOS!");
+
+    asm volatile("ud2");
 
     if (!LIMINE_BASE_REVISION_SUPPORTED(limine::base_revision)) {
         panic("Limine base revision not supported!");

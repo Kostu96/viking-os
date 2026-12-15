@@ -1,7 +1,8 @@
 #include "gdt.hpp"
 
 #include <stddef.h>
-#include <stdint.h>
+
+namespace arch::x86_64 {
 
 namespace {
 
@@ -64,7 +65,9 @@ constinit TSS tss;
 
 } // namespace
 
-namespace arch::x86_64 {
+static_assert(KERNEL_CODE_SELECTOR == offsetof(GDT, kernel_code));
+static_assert(KERNEL_DATA_SELECTOR == offsetof(GDT, kernel_data));
+static_assert(TASK_STATE_SELECTOR == offsetof(GDT, task_state));
 
 void load_gdt() {
     const auto tss_ptr = reinterpret_cast<uintptr_t>(&tss);
@@ -93,10 +96,6 @@ void load_gdt() {
         : "memory"
     );
 
-    constexpr uint16_t kernel_code_selector = offsetof(GDT, kernel_code);
-    constexpr uint16_t kernel_data_selector = offsetof(GDT, kernel_data);
-    constexpr uint16_t task_state_selector = offsetof(GDT, task_state);
-
     asm volatile(
         R"(   pushq %[code]
               leaq 1f(%%rip), %%rax
@@ -108,8 +107,8 @@ void load_gdt() {
               movw %w[null], %%fs
               movw %w[null], %%gs)"
         :
-        : [code] "i"(kernel_code_selector),
-          [data] "r"(kernel_data_selector),
+        : [code] "i"(KERNEL_CODE_SELECTOR),
+          [data] "r"(KERNEL_DATA_SELECTOR),
           [null] "r"(uint16_t{0})
         : "rax", "memory"
     );
@@ -117,8 +116,12 @@ void load_gdt() {
     asm volatile(
         "ltr %w0"
         :
-        : "r"(task_state_selector)
+        : "r"(TASK_STATE_SELECTOR)
         : "memory");
+}
+
+void set_interrupt_stack(uint8_t ist_number, uint64_t stack_top) {
+    tss.ist[ist_number - 1] = stack_top;
 }
 
 } // namespace arch::x86_64
