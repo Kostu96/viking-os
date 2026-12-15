@@ -1,3 +1,4 @@
+#include "arch/x86_64/gdt.hpp"
 #include "console.hpp"
 #include "framebuffer.hpp"
 #include "kstd/span.hpp"
@@ -96,6 +97,8 @@ void run_global_constructors() noexcept {
 } // namespace
 
 extern "C" void kernel_main() {
+    arch::x86_64::load_gdt();
+
     run_global_constructors();
 
     console::initialize();

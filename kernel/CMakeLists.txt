@@ -1,6 +1,8 @@
 add_executable(kernel
     include/kstd/array.hpp
     include/kstd/span.hpp
+    src/arch/x86_64/gdt.cpp
+    src/arch/x86_64/gdt.hpp
     src/arch/x86_64/halt.hpp
     src/arch/x86_64/io.hpp
     src/drivers/uart16550.cpp
