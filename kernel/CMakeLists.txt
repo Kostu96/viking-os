@@ -14,12 +14,13 @@ add_executable(kernel
     src/libk/string.h
     src/console.cpp
     src/console.hpp
+    src/debug.cpp
+    src/debug.hpp
     src/framebuffer.cpp
     src/framebuffer.hpp
     src/kernel_main.cpp
     src/limine_requests.cpp
     src/limine_requests.hpp
-    src/panic.hpp
     src/physical_memory_manager.cpp
     src/physical_memory_manager.hpp
 )
@@ -36,6 +37,10 @@ target_include_directories(kernel SYSTEM PRIVATE
 set_target_properties(kernel PROPERTIES
     OUTPUT_NAME kernel.elf
     LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/linker.ld
+)
+
+target_compile_definitions(kernel PRIVATE
+    ISA_DEBUG_EXIT_PORT=${ISA_DEBUG_EXIT_PORT}
 )
 
 target_compile_options(kernel PRIVATE

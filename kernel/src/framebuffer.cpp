@@ -1,6 +1,6 @@
 #include "framebuffer.hpp"
 
-#include "panic.hpp"
+#include "debug.hpp"
 
 namespace framebuffer {
 

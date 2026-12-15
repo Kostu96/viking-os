@@ -7,3 +7,5 @@ template <typename... Args>
     console::println("PANIC: ", args...);
     arch::x86_64::halt();
 }
+
+void debug_exit(uint8_t ret);

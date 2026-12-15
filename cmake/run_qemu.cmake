@@ -94,9 +94,9 @@ add_custom_target(run-uefi
         -cdrom "${ISO_FILE}"
         -m 512M
         ${OVMF_ARGS}
+        -device isa-debug-exit,iobase=${ISA_DEBUG_EXIT_PORT},iosize=0x01
         -serial stdio
         -no-reboot
-        -no-shutdown
     DEPENDS iso ${OVMF_DEPENDENCIES}
     COMMENT "Booting ${ISO_FILE} under UEFI in QEMU"
     USES_TERMINAL

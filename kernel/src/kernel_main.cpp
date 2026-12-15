@@ -4,7 +4,7 @@
 #include "framebuffer.hpp"
 #include "kstd/span.hpp"
 #include "limine_requests.hpp"
-#include "panic.hpp"
+#include "debug.hpp"
 #include "physical_memory_manager.hpp"
 
 #include <stddef.h>
@@ -107,8 +107,6 @@ extern "C" void kernel_main() {
 
     console::initialize();
     console::println("Hello VikingOS!");
-
-    asm volatile("ud2");
 
     if (!LIMINE_BASE_REVISION_SUPPORTED(limine::base_revision)) {
         panic("Limine base revision not supported!");

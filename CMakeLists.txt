@@ -23,6 +23,8 @@ endif()
 
 include(cmake/limine.cmake)
 
+set(ISA_DEBUG_EXIT_PORT 0xF4)
+
 add_subdirectory(kernel)
 add_subdirectory(iso)
 
