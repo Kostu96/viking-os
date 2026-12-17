@@ -1,25 +1,25 @@
+#include "descriptor_tables.hpp"
 #include "ktest.hpp"
+
+#include "arch/x86_64/gdt.hpp"
 
 #include <stdint.h>
 
 namespace {
 
-constexpr uint64_t KERNEL_BASE = 0xFFFFFFFF80000000;
+using arch::x86_64::KERNEL_CODE_SELECTOR;
+using arch::x86_64::KERNEL_DATA_SELECTOR;
+using arch::x86_64::TASK_STATE_SELECTOR;
+using test::x86_64::DescriptorTableRegister;
+using test::x86_64::KERNEL_BASE;
+using test::x86_64::read_gdtr;
 
-constexpr uint16_t KERNEL_CODE_SELECTOR = 0x08;
-constexpr uint16_t KERNEL_DATA_SELECTOR = 0x10;
 constexpr uint16_t USER_DATA_SELECTOR = 0x18;
 constexpr uint16_t USER_CODE_SELECTOR = 0x20;
-constexpr uint16_t TASK_STATE_SELECTOR = 0x28;
 constexpr uint16_t GDT_SIZE = 5 * 8 + 16;
 
 constexpr uint64_t ACCESSED_BIT = uint64_t{1} << 40;
 constexpr uint8_t TSS_BUSY_ACCESS = 0x8B;
-
-struct [[gnu::packed]] DescriptorTableRegister {
-    uint16_t limit;
-    uint64_t base;
-};
 
 struct [[gnu::packed]] TaskStateSegment {
     uint32_t reserved0;
@@ -50,12 +50,6 @@ SegmentRegisters read_segment_registers() {
           [fs] "=m"(regs.fs), [gs] "=m"(regs.gs), [tr] "=m"(regs.tr)
     );
     return regs;
-}
-
-DescriptorTableRegister read_gdtr() {
-    DescriptorTableRegister gdtr{};
-    asm volatile("sgdt %0" : "=m"(gdtr));
-    return gdtr;
 }
 
 const uint64_t* gdt_entries() {

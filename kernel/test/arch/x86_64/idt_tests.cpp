@@ -1,4 +1,7 @@
+#include "descriptor_tables.hpp"
 #include "ktest.hpp"
+
+#include "arch/x86_64/gdt.hpp"
 
 #include <stdint.h>
 
@@ -6,19 +9,16 @@ extern "C" const uint64_t ISR_STUB_TABLE[32];
 
 namespace {
 
-constexpr uint64_t KERNEL_BASE = 0xFFFFFFFF80000000;
+using arch::x86_64::KERNEL_CODE_SELECTOR;
+using test::x86_64::DescriptorTableRegister;
+using test::x86_64::KERNEL_BASE;
+using test::x86_64::read_idtr;
 
-constexpr uint16_t KERNEL_CODE_SELECTOR = 0x08;
 constexpr uint8_t INTERRUPT_GATE = 0x8E;
 constexpr int GATE_COUNT = 256;
 constexpr int EXCEPTION_COUNT = 32;
 constexpr int DOUBLE_FAULT_VECTOR = 8;
 constexpr uint8_t DOUBLE_FAULT_IST = 1;
-
-struct [[gnu::packed]] DescriptorTableRegister {
-    uint16_t limit;
-    uint64_t base;
-};
 
 struct GateDescriptor {
     uint16_t offset_low;
@@ -39,12 +39,6 @@ struct GateDescriptor {
     }
 };
 static_assert(sizeof(GateDescriptor) == 16);
-
-DescriptorTableRegister read_idtr() {
-    DescriptorTableRegister idtr{};
-    asm volatile("sidt %0" : "=m"(idtr));
-    return idtr;
-}
 
 const GateDescriptor* idt_gates() {
     return reinterpret_cast<const GateDescriptor*>(read_idtr().base);

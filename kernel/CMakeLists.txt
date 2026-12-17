@@ -76,6 +76,7 @@ set_target_properties(kernel PROPERTIES
 
 # --- kernel_tests --- #
 add_executable(kernel_tests
+    test/arch/x86_64/descriptor_tables.hpp
     test/arch/x86_64/gdt_tests.cpp
     test/arch/x86_64/idt_tests.cpp
     test/arch/x86_64/interrupt_tests.cpp
