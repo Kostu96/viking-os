@@ -13,6 +13,8 @@ add_library(kernel_core OBJECT
     src/kernel/kstd/span.hpp
     src/kernel/libk/string.c
     src/kernel/libk/string.h
+    src/kernel/cmdline.cpp
+    src/kernel/cmdline.hpp
     src/kernel/console.cpp
     src/kernel/console.hpp
     src/kernel/core.cpp
@@ -38,6 +40,7 @@ target_include_directories(kernel_core SYSTEM PUBLIC
 target_compile_definitions(kernel_core PUBLIC
     VIKING_DEBUG_EXIT_SUCCESS=${VIKING_DEBUG_EXIT_SUCCESS}
     VIKING_DEBUG_EXIT_FAILURE=${VIKING_DEBUG_EXIT_FAILURE}
+    VIKING_LOG_MIN_LEVEL=${VIKING_LOG_MIN_LEVEL_INDEX}
 )
 
 target_compile_definitions(kernel_core PRIVATE
@@ -82,6 +85,7 @@ add_executable(kernel_tests
     test/arch/x86_64/interrupt_tests.cpp
     test/common/ktest.hpp
     test/common/test_main.cpp
+    test/cmdline_tests.cpp
     test/console_tests.cpp
     test/libk/string_tests.cpp
 )

@@ -2,6 +2,7 @@
 
 #include "kernel/arch/x86_64/halt.hpp"
 #include "kernel/drivers/uart16550.hpp"
+#include "kernel/libk/string.h" // NOLINT(misc-include-cleaner): include-cleaner attributes mem*/str* to the standard <string.h>
 
 #include <stddef.h>
 
@@ -11,7 +12,21 @@ namespace {
 
 using UART = drivers::UART16550;
 
+struct LevelName {
+    Level level;
+    const char* cmdline_name;
+    const char* display_name;
+};
+
+constexpr LevelName LEVEL_NAMES[] = {
+    {.level = Level::Debug, .cmdline_name = "debug", .display_name = "DEBUG"},
+    {.level = Level::Info, .cmdline_name = "info", .display_name = "INFO"},
+    {.level = Level::Warn, .cmdline_name = "warn", .display_name = "WARN"},
+    {.level = Level::Error, .cmdline_name = "error", .display_name = "ERROR"},
+};
+
 constinit UART com1;
+constinit Level current_level = Level::Info;
 
 void putc(char c) {
     if (c == '\n') {
@@ -30,6 +45,24 @@ void initialize() {
     }
 
     print("\x1b[2J\x1b[H"); // clear
+}
+
+Level log_level() {
+    return current_level;
+}
+
+void set_log_level(Level level) {
+    current_level = level;
+}
+
+bool parse_level(kstd::Span<const char> name, Level& level) {
+    for (const auto& entry : LEVEL_NAMES) {
+        if (strlen(entry.cmdline_name) == name.size() && memcmp(entry.cmdline_name, name.data(), name.size()) == 0) {
+            level = entry.level;
+            return true;
+        }
+    }
+    return false;
 }
 
 namespace detail {
@@ -88,6 +121,16 @@ void put(Dec dec) {
     while (index < sizeof(buffer)) {
         putc(buffer[index++]);
     }
+}
+
+void put(Level level) {
+    for (const auto& entry : LEVEL_NAMES) {
+        if (entry.level == level) {
+            put(entry.display_name);
+            return;
+        }
+    }
+    put("UNKNOWN");
 }
 
 } // namespace detail

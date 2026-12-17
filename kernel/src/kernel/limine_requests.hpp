@@ -11,4 +11,6 @@ extern volatile struct limine_hhdm_request hhdm_request;
 
 extern volatile struct limine_framebuffer_request framebuffer_request;
 
+extern volatile struct limine_executable_cmdline_request executable_cmdline_request;
+
 } // namespace limine

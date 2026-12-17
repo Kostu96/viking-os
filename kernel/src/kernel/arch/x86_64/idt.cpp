@@ -95,24 +95,24 @@ extern "C" void interrupt_dispatch(const arch::x86_64::InterruptFrame* frame) {
     using console::Hex;
 
     if (frame->vector == BREAKPOINT_VECTOR) {
-        console::println("Breakpoint at RIP=", Hex{frame->rip});
+        console::debug("Breakpoint at RIP=", Hex{frame->rip});
         return;
     }
 
     const char* name = frame->vector < EXCEPTION_COUNT ? EXCEPTION_NAMES[frame->vector] : "Unknown";
-    console::println("EXCEPTION: ", name, " (vector ", frame->vector,
-                     ", error code ", Hex{frame->error_code}, ")");
-    console::println("RIP=", Hex{frame->rip}, " CS=", Hex{frame->cs, 4},
-                     " RFLAGS=", Hex{frame->rflags});
-    console::println("RSP=", Hex{frame->rsp}, " SS=", Hex{frame->ss, 4});
+    console::error("EXCEPTION: ", name, " (vector ", frame->vector,
+                   ", error code ", Hex{frame->error_code}, ")");
+    console::error("RIP=", Hex{frame->rip}, " CS=", Hex{frame->cs, 4},
+                   " RFLAGS=", Hex{frame->rflags});
+    console::error("RSP=", Hex{frame->rsp}, " SS=", Hex{frame->ss, 4});
     if (frame->vector == PAGE_FAULT_VECTOR) {
-        console::println("CR2=", Hex{read_cr2()});
+        console::error("CR2=", Hex{read_cr2()});
     }
-    console::println("RAX=", Hex{frame->rax}, " RBX=", Hex{frame->rbx}, " RCX=", Hex{frame->rcx});
-    console::println("RDX=", Hex{frame->rdx}, " RSI=", Hex{frame->rsi}, " RDI=", Hex{frame->rdi});
-    console::println("RBP=", Hex{frame->rbp}, " R8 =", Hex{frame->r8}, " R9 =", Hex{frame->r9});
-    console::println("R10=", Hex{frame->r10}, " R11=", Hex{frame->r11}, " R12=", Hex{frame->r12});
-    console::println("R13=", Hex{frame->r13}, " R14=", Hex{frame->r14}, " R15=", Hex{frame->r15});
+    console::error("RAX=", Hex{frame->rax}, " RBX=", Hex{frame->rbx}, " RCX=", Hex{frame->rcx});
+    console::error("RDX=", Hex{frame->rdx}, " RSI=", Hex{frame->rsi}, " RDI=", Hex{frame->rdi});
+    console::error("RBP=", Hex{frame->rbp}, " R8 =", Hex{frame->r8}, " R9 =", Hex{frame->r9});
+    console::error("R10=", Hex{frame->r10}, " R11=", Hex{frame->r11}, " R12=", Hex{frame->r12});
+    console::error("R13=", Hex{frame->r13}, " R14=", Hex{frame->r14}, " R15=", Hex{frame->r15});
 
     panic("Unhandled exception");
 }

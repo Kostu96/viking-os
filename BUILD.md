@@ -28,7 +28,7 @@ cmake --build --preset x86_64-dbg --target run_qemu
 
 On WSL the QEMU window needs WSLg. KVM is used when available; otherwise QEMU falls back to TCG.
 
-The test kernel boots headless, runs kernel initialization, and reports its result to QEMU through the isa-debug-exit device. A test fails if the kernel panics, triple faults, or doesn't finish within 90 seconds.
+The test kernel boots headless and reports its result to QEMU through the isa-debug-exit device.
 
 ### KVM
 
@@ -39,3 +39,17 @@ sudo usermod -aG kvm $USER
 ```
 
 Then log out and back in (on WSL: `wsl --terminate <distro>` from Windows) and re-run `cmake --preset x86_64-dbg`, since KVM is detected at configure time. It should report `QEMU: KVM acceleration enabled`.
+
+## Logging
+
+Kernel log messages have four levels: `debug`, `info`, `warn` and `error`. The kernel prints messages at or above the level given by the `loglevel=` option on its command line, which Limine passes from `limine.conf`. Default option is `info`.
+
+| Cache variable | Default | Effect |
+|----------------|---------|--------|
+| `VIKING_KERNEL_CMDLINE` | `loglevel=info` | Command line of the kernel ISO (`run_qemu`) |
+| `VIKING_TESTS_CMDLINE` | `loglevel=warn` | Command line of the test ISO (`ctest`) |
+| `VIKING_LOG_MIN_LEVEL` | `debug` | Lowest level compiled into the kernel. Calls below it are compiled out regardless of `loglevel=` |
+
+```sh
+cmake --preset x86_64-dbg -DVIKING_KERNEL_CMDLINE="loglevel=debug"
+```

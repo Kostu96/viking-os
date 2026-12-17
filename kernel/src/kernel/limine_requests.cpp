@@ -36,4 +36,11 @@ volatile struct limine_framebuffer_request framebuffer_request = {
     .response = nullptr
 };
 
+[[gnu::used, gnu::section(".limine_requests")]]
+volatile struct limine_executable_cmdline_request executable_cmdline_request = {
+    .id = LIMINE_EXECUTABLE_CMDLINE_REQUEST_ID,
+    .revision = 0,
+    .response = nullptr
+};
+
 } // namespace limine
