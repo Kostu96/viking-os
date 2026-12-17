@@ -31,7 +31,8 @@
             "name": "x86_64-dbg",
             "configurePreset": "x86_64-dbg",
             "output": {
-                "outputOnFailure": true
+                "outputOnFailure": true,
+                "verbosity": "verbose"
             },
             "execution": {
                 "noTestsAction": "error"

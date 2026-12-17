@@ -80,3 +80,4 @@ CheckOptions:
   readability-identifier-naming.GlobalConstantCase: UPPER_CASE
   readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
   readability-identifier-naming.GlobalVariableIgnoredRegexp: '^__.*'
+  readability-identifier-naming.GlobalConstantIgnoredRegexp: '^__.*'

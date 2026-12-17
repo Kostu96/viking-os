@@ -12,7 +12,7 @@ void report_failure(const char* file, int line, const char* expression);
 
 } // namespace ktest
 
-// NOLINTBEGIN(cppcoreguidelines-macro-usage)
+// NOLINTBEGIN(cppcoreguidelines-macro-usage,misc-use-anonymous-namespace)
 #define KTEST(suite, name)                                                            \
     static void ktest_##suite##_##name();                                             \
     [[gnu::used, gnu::section(".kernel_tests")]]                                      \
@@ -25,4 +25,4 @@ void report_failure(const char* file, int line, const char* expression);
 
 #define ASSERT(expr)                                                                  \
     do { if (!(expr)) { ktest::report_failure(__FILE__, __LINE__, #expr); return; } } while (0)
-// NOLINTEND(cppcoreguidelines-macro-usage)
+// NOLINTEND(cppcoreguidelines-macro-usage,misc-use-anonymous-namespace)
