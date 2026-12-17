@@ -79,7 +79,10 @@ set_target_properties(kernel PROPERTIES
 )
 
 # --- kernel_tests --- #
-add_executable(kernel_tests test/test_main.cpp)
+add_executable(kernel_tests
+    test/ktest.hpp
+    test/test_main.cpp
+)
 
 target_link_libraries(kernel_tests PRIVATE kernel_core)
 
