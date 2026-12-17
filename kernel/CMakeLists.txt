@@ -83,6 +83,7 @@ add_executable(kernel_tests
     test/common/ktest.hpp
     test/common/test_main.cpp
     test/console_tests.cpp
+    test/libk/string_tests.cpp
 )
 
 target_include_directories(kernel_tests PRIVATE
