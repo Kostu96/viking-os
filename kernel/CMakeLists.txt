@@ -39,8 +39,13 @@ target_include_directories(kernel_core SYSTEM PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/boot/include
 )
 
+target_compile_definitions(kernel_core PUBLIC
+    VIKING_DEBUG_EXIT_SUCCESS=${VIKING_DEBUG_EXIT_SUCCESS}
+    VIKING_DEBUG_EXIT_FAILURE=${VIKING_DEBUG_EXIT_FAILURE}
+)
+
 target_compile_definitions(kernel_core PRIVATE
-    DEBUG_EXIT_PORT=${DEBUG_EXIT_PORT}
+    VIKING_DEBUG_EXIT_PORT=${VIKING_DEBUG_EXIT_PORT}
 )
 
 target_compile_options(kernel_core PUBLIC

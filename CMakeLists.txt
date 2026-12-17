@@ -5,6 +5,8 @@ project(viking-os LANGUAGES CXX C ASM)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+enable_testing()
+
 option(CLANG_TIDY_WARNINGS_AS_ERRORS "Require clang-tidy and fail the build on its warnings" OFF)
 
 find_program(CLANG_TIDY_EXECUTABLE clang-tidy)
@@ -23,9 +25,14 @@ endif()
 
 include(cmake/limine.cmake)
 
-set(DEBUG_EXIT_PORT 0xF4)
+set(VIKING_DEBUG_EXIT_PORT 0xF4)
+set(VIKING_DEBUG_EXIT_SUCCESS 0x10)
+set(VIKING_DEBUG_EXIT_FAILURE 0x11)
+math(EXPR QEMU_SUCCESS_EXIT_CODE "(${VIKING_DEBUG_EXIT_SUCCESS} << 1) | 1")
 
 add_subdirectory(kernel)
 add_subdirectory(iso)
 
+include(cmake/qemu.cmake)
 include(cmake/run_qemu.cmake)
+include(cmake/run_qemu_tests.cmake)
