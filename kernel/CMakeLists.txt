@@ -80,8 +80,16 @@ set_target_properties(kernel PROPERTIES
 
 # --- kernel_tests --- #
 add_executable(kernel_tests
+    test/arch/x86_64/gdt_tests.cpp
+    test/arch/x86_64/idt_tests.cpp
+    test/arch/x86_64/interrupt_tests.cpp
+    test/console_tests.cpp
     test/ktest.hpp
     test/test_main.cpp
+)
+
+target_include_directories(kernel_tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/test
 )
 
 target_link_libraries(kernel_tests PRIVATE kernel_core)
