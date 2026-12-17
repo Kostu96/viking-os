@@ -1,5 +1,6 @@
 #include "debug.hpp"
 
+#include "arch/x86_64/halt.hpp"
 #include "arch/x86_64/io.hpp"
 
 void debug_exit(uint8_t ret) {

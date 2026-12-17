@@ -1,10 +1,13 @@
+# --- kernel_core --- #
 add_library(kernel_core OBJECT
+    include/arch/x86_64/halt.hpp
     include/kstd/array.hpp
     include/kstd/span.hpp
+    include/console.hpp
     include/core.hpp
+    include/debug.hpp
     src/arch/x86_64/gdt.cpp
     src/arch/x86_64/gdt.hpp
-    src/arch/x86_64/halt.hpp
     src/arch/x86_64/idt.cpp
     src/arch/x86_64/idt.hpp
     src/arch/x86_64/interrupts.S
@@ -14,10 +17,8 @@ add_library(kernel_core OBJECT
     src/libk/string.c
     src/libk/string.h
     src/console.cpp
-    src/console.hpp
     src/core.cpp
     src/debug.cpp
-    src/debug.hpp
     src/framebuffer.cpp
     src/framebuffer.hpp
     src/limine_requests.cpp
@@ -63,11 +64,20 @@ target_link_options(kernel_core INTERFACE
     -T ${CMAKE_CURRENT_SOURCE_DIR}/linker.ld
 )
 
+# --- kernel --- #
 add_executable(kernel src/kernel_main.cpp)
 
 target_link_libraries(kernel PRIVATE kernel_core)
 
 set_target_properties(kernel PROPERTIES
     OUTPUT_NAME kernel.elf
-    LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/linker.ld
+)
+
+# --- kernel_tests --- #
+add_executable(kernel_tests test/test_main.cpp)
+
+target_link_libraries(kernel_tests PRIVATE kernel_core)
+
+set_target_properties(kernel_tests PROPERTIES
+    OUTPUT_NAME kernel_tests.elf
 )
