@@ -1,6 +1,6 @@
-#include "framebuffer.hpp"
+#include "kernel/framebuffer.hpp"
 
-#include "debug.hpp"
+#include "kernel/debug.hpp"
 
 namespace framebuffer {
 

@@ -1,7 +1,7 @@
-#include "ktest.hpp"
+#include "test/common/ktest.hpp"
 
-#include "core.hpp"
-#include "debug.hpp"
+#include "kernel/core.hpp"
+#include "kernel/debug.hpp"
 
 #include <stddef.h>
 

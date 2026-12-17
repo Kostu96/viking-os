@@ -1,6 +1,6 @@
-#include "ktest.hpp"
+#include "test/common/ktest.hpp"
 
-#include "console.hpp"
+#include "kernel/console.hpp"
 
 #include <stdint.h>
 

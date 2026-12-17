@@ -1,4 +1,4 @@
-#include "physical_memory_manager.hpp"
+#include "kernel/physical_memory_manager.hpp"
 
 namespace physical_memory_manager {
 

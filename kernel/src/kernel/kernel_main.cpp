@@ -1,6 +1,6 @@
-#include "arch/x86_64/halt.hpp"
-#include "core.hpp"
-#include "debug.hpp"
+#include "kernel/arch/x86_64/halt.hpp"
+#include "kernel/core.hpp"
+#include "kernel/debug.hpp"
 
 void on_panic() {
     arch::x86_64::halt();

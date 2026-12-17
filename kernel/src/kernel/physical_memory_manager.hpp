@@ -1,5 +1,5 @@
 #pragma once
-#include "kstd/span.hpp"
+#include "kernel/kstd/span.hpp"
 
 #include <stdint.h>
 

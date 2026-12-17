@@ -1,5 +1,5 @@
 #pragma once
-#include "console.hpp"
+#include "kernel/console.hpp"
 
 #include <stdint.h>
 

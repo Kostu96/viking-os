@@ -1,4 +1,4 @@
-#include "ktest.hpp"
+#include "test/common/ktest.hpp"
 
 #include <stdint.h>
 

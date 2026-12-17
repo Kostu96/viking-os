@@ -1,7 +1,7 @@
-#include "descriptor_tables.hpp"
-#include "ktest.hpp"
+#include "test/arch/x86_64/descriptor_tables.hpp"
+#include "test/common/ktest.hpp"
 
-#include "arch/x86_64/gdt.hpp"
+#include "kernel/arch/x86_64/gdt.hpp"
 
 #include <stdint.h>
 
