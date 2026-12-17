@@ -24,5 +24,18 @@
             "name": "x86_64-dbg",
             "configurePreset": "x86_64-dbg"
         }
+    ],
+
+    "testPresets": [
+        {
+            "name": "x86_64-dbg",
+            "configurePreset": "x86_64-dbg",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "noTestsAction": "error"
+            }
+        }
     ]
 }

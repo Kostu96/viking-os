@@ -17,22 +17,18 @@ Requires Linux or WSL2. The commands below are for Ubuntu 24.04.
 sudo apt install cmake clang lld ninja-build build-essential xorriso qemu-system-x86 ovmf
 ```
 
-## Build
+## Build, test and run
 
 ```sh
 cmake --preset x86_64-dbg
 cmake --build --preset x86_64-dbg
-```
-
-The ISO is written to `build/x86_64-dbg/iso/viking_os.iso`.
-
-## Run
-
-```sh
-cmake --build --preset x86_64-dbg --target run-uefi
+ctest --preset x86_64-dbg
+cmake --build --preset x86_64-dbg --target run_qemu
 ```
 
 On WSL the QEMU window needs WSLg. KVM is used when available; otherwise QEMU falls back to TCG.
+
+The test kernel boots headless, runs kernel initialization, and reports its result to QEMU through the isa-debug-exit device. A test fails if the kernel panics, triple faults, or doesn't finish within 90 seconds.
 
 ### KVM
 

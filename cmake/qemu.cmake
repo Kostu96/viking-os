@@ -107,11 +107,3 @@ add_test(NAME kernel_tests
         -serial stdio
 )
 set_tests_properties(kernel_tests PROPERTIES TIMEOUT ${QEMU_TESTS_CTEST_TIMEOUT})
-
-add_custom_target(run_qemu_tests
-    COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
-    DEPENDS kernel_tests_iso
-    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
-    USES_TERMINAL
-    VERBATIM
-)
