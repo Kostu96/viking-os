@@ -1,6 +1,6 @@
-#include "uart16550.hpp"
+#include "kernel/drivers/uart16550.hpp"
 
-#include "arch/x86_64/io.hpp"
+#include "kernel/arch/x86_64/io.hpp"
 
 namespace drivers {
 

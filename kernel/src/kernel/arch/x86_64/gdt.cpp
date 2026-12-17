@@ -1,4 +1,4 @@
-#include "gdt.hpp"
+#include "kernel/arch/x86_64/gdt.hpp"
 
 #include <stddef.h>
 

@@ -1,7 +1,7 @@
-#include "console.hpp"
+#include "kernel/console.hpp"
 
-#include "arch/x86_64/halt.hpp"
-#include "drivers/uart16550.hpp"
+#include "kernel/arch/x86_64/halt.hpp"
+#include "kernel/drivers/uart16550.hpp"
 
 #include <stddef.h>
 

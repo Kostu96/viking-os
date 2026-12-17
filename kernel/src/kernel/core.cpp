@@ -1,13 +1,13 @@
-#include "core.hpp"
+#include "kernel/core.hpp"
 
-#include "arch/x86_64/gdt.hpp"
-#include "arch/x86_64/idt.hpp"
-#include "console.hpp"
-#include "debug.hpp"
-#include "framebuffer.hpp"
-#include "kstd/span.hpp"
-#include "limine_requests.hpp"
-#include "physical_memory_manager.hpp"
+#include "kernel/arch/x86_64/gdt.hpp"
+#include "kernel/arch/x86_64/idt.hpp"
+#include "kernel/console.hpp"
+#include "kernel/debug.hpp"
+#include "kernel/framebuffer.hpp"
+#include "kernel/kstd/span.hpp"
+#include "kernel/limine_requests.hpp"
+#include "kernel/physical_memory_manager.hpp"
 
 using InitFunction = void (*)();
 

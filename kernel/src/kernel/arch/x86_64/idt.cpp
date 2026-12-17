@@ -1,8 +1,8 @@
-#include "idt.hpp"
+#include "kernel/arch/x86_64/idt.hpp"
 
-#include "console.hpp"
-#include "debug.hpp"
-#include "gdt.hpp"
+#include "kernel/arch/x86_64/gdt.hpp"
+#include "kernel/console.hpp"
+#include "kernel/debug.hpp"
 
 extern "C" const uint64_t ISR_STUB_TABLE[32];
 

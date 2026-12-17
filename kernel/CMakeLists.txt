@@ -1,41 +1,37 @@
 # --- kernel_core --- #
 add_library(kernel_core OBJECT
-    include/arch/x86_64/halt.hpp
-    include/kstd/array.hpp
-    include/kstd/span.hpp
-    include/console.hpp
-    include/core.hpp
-    include/debug.hpp
-    src/arch/x86_64/gdt.cpp
-    src/arch/x86_64/gdt.hpp
-    src/arch/x86_64/idt.cpp
-    src/arch/x86_64/idt.hpp
-    src/arch/x86_64/interrupts.S
-    src/arch/x86_64/io.hpp
-    src/drivers/uart16550.cpp
-    src/drivers/uart16550.hpp
-    src/libk/string.c
-    src/libk/string.h
-    src/console.cpp
-    src/core.cpp
-    src/debug.cpp
-    src/framebuffer.cpp
-    src/framebuffer.hpp
-    src/limine_requests.cpp
-    src/limine_requests.hpp
-    src/physical_memory_manager.cpp
-    src/physical_memory_manager.hpp
+    src/kernel/arch/x86_64/gdt.cpp
+    src/kernel/arch/x86_64/gdt.hpp
+    src/kernel/arch/x86_64/halt.hpp
+    src/kernel/arch/x86_64/idt.cpp
+    src/kernel/arch/x86_64/idt.hpp
+    src/kernel/arch/x86_64/interrupts.S
+    src/kernel/arch/x86_64/io.hpp
+    src/kernel/drivers/uart16550.cpp
+    src/kernel/drivers/uart16550.hpp
+    src/kernel/kstd/array.hpp
+    src/kernel/kstd/span.hpp
+    src/kernel/libk/string.c
+    src/kernel/libk/string.h
+    src/kernel/console.cpp
+    src/kernel/console.hpp
+    src/kernel/core.cpp
+    src/kernel/core.hpp
+    src/kernel/debug.cpp
+    src/kernel/debug.hpp
+    src/kernel/framebuffer.cpp
+    src/kernel/framebuffer.hpp
+    src/kernel/limine_requests.cpp
+    src/kernel/limine_requests.hpp
+    src/kernel/physical_memory_manager.cpp
+    src/kernel/physical_memory_manager.hpp
 )
 
 target_include_directories(kernel_core PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
-
-target_include_directories(kernel_core PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
-target_include_directories(kernel_core SYSTEM PRIVATE
+target_include_directories(kernel_core SYSTEM PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/boot/include
 )
 
@@ -70,7 +66,7 @@ target_link_options(kernel_core INTERFACE
 )
 
 # --- kernel --- #
-add_executable(kernel src/kernel_main.cpp)
+add_executable(kernel src/kernel/kernel_main.cpp)
 
 target_link_libraries(kernel PRIVATE kernel_core)
 
@@ -80,8 +76,17 @@ set_target_properties(kernel PROPERTIES
 
 # --- kernel_tests --- #
 add_executable(kernel_tests
-    test/ktest.hpp
-    test/test_main.cpp
+    test/arch/x86_64/descriptor_tables.hpp
+    test/arch/x86_64/gdt_tests.cpp
+    test/arch/x86_64/idt_tests.cpp
+    test/arch/x86_64/interrupt_tests.cpp
+    test/common/ktest.hpp
+    test/common/test_main.cpp
+    test/console_tests.cpp
+)
+
+target_include_directories(kernel_tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
 target_link_libraries(kernel_tests PRIVATE kernel_core)
