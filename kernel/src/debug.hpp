@@ -8,4 +8,7 @@ template <typename... Args>
     arch::x86_64::halt();
 }
 
+constexpr uint8_t DEBUG_EXIT_SUCCESS = 0x10;
+constexpr uint8_t DEBUG_EXIT_FAILURE = 0x11;
+
 void debug_exit(uint8_t ret);

@@ -1,5 +1,3 @@
-# --- QEMU UEFI test target ---
-
 # Split (CODE + VARS) OVMF pairs — the modern default. Try the 4M variants
 # first because they're what current distros ship and support Secure Boot.
 set(OVMF_SPLIT_HINTS
@@ -74,9 +72,6 @@ elseif(OVMF_FIRMWARE)
     message(STATUS "OVMF: combined firmware — ${OVMF_FIRMWARE}")
 endif()
 
-# Detect KVM: device node alone is a false positive in WSL; require the
-# CPU-specific module directory to exist, which only happens after
-# kvm_amd/kvm_intel has successfully initialized.
 set(QEMU_ACCEL "")
 if(EXISTS "/dev/kvm" AND (EXISTS "/sys/module/kvm_amd" OR EXISTS "/sys/module/kvm_intel"))
     set(QEMU_ACCEL -enable-kvm -cpu host)
@@ -94,7 +89,7 @@ add_custom_target(run-uefi
         -cdrom "${ISO_FILE}"
         -m 512M
         ${OVMF_ARGS}
-        -device isa-debug-exit,iobase=${ISA_DEBUG_EXIT_PORT},iosize=0x01
+        -device isa-debug-exit,iobase=${DEBUG_EXIT_PORT},iosize=0x01
         -serial stdio
         -no-reboot
     DEPENDS iso ${OVMF_DEPENDENCIES}
