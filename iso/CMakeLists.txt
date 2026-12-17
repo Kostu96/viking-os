@@ -1,4 +1,4 @@
-set(LIMINE_CONF "${CMAKE_CURRENT_SOURCE_DIR}/limine.conf")
+set(LIMINE_CONF_TEMPLATE "${CMAKE_CURRENT_SOURCE_DIR}/limine.conf.in")
 set(LIMINE_BOOT_FILES
     "${LIMINE_DIR}/limine-bios.sys"
     "${LIMINE_DIR}/limine-bios-cd.bin"
@@ -9,13 +9,21 @@ set(LIMINE_EFI_FILE "${LIMINE_DIR}/BOOTX64.EFI")
 find_program(XORRISO_EXECUTABLE xorriso REQUIRED)
 
 function(add_limine_iso target)
-    cmake_parse_arguments(PARSE_ARGV 1 ARG "" "KERNEL;OUTPUT" "")
+    cmake_parse_arguments(PARSE_ARGV 1 ARG "" "KERNEL;OUTPUT;TIMEOUT;CMDLINE" "")
     if(NOT ARG_KERNEL OR NOT ARG_OUTPUT)
         message(FATAL_ERROR "add_limine_iso(${target}): KERNEL and OUTPUT are required")
+    endif()
+    if(NOT DEFINED ARG_TIMEOUT)
+        set(ARG_TIMEOUT 0)
     endif()
 
     set(ISO_ROOT "${CMAKE_CURRENT_BINARY_DIR}/${target}_root")
     set(ISO_TMP "${ARG_OUTPUT}.tmp")
+
+    set(LIMINE_TIMEOUT "${ARG_TIMEOUT}")
+    set(LIMINE_CMDLINE "${ARG_CMDLINE}")
+    set(LIMINE_CONF "${CMAKE_CURRENT_BINARY_DIR}/${target}_limine.conf")
+    configure_file("${LIMINE_CONF_TEMPLATE}" "${LIMINE_CONF}" @ONLY)
 
     add_custom_command(OUTPUT ${ARG_OUTPUT}
         DEPENDS
@@ -53,11 +61,14 @@ endfunction()
 add_limine_iso(kernel_iso
     KERNEL kernel
     OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/viking_os.iso"
+    TIMEOUT 5
+    CMDLINE "${VIKING_KERNEL_CMDLINE}"
 )
 
 add_limine_iso(kernel_tests_iso
     KERNEL kernel_tests
     OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/viking_os_tests.iso"
+    CMDLINE "${VIKING_TESTS_CMDLINE}"
 )
 
 set(ISO_FILE "${CMAKE_CURRENT_BINARY_DIR}/viking_os.iso" PARENT_SCOPE)

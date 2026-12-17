@@ -2,6 +2,7 @@
 
 #include "kernel/arch/x86_64/gdt.hpp"
 #include "kernel/arch/x86_64/idt.hpp"
+#include "kernel/cmdline.hpp"
 #include "kernel/console.hpp"
 #include "kernel/debug.hpp"
 #include "kernel/framebuffer.hpp"
@@ -23,8 +24,8 @@ void initialize_physical_memory_manager(kstd::Span<limine_memmap_entry*> memmap_
     
     const limine_memmap_entry* scratch_region = nullptr;
     size_t num_usable_regions = 0;
-    console::println("Memory Map");
-    console::println(" BASE:             | LENGTH:            | TYPE:");
+    console::debug("Memory Map");
+    console::debug(" BASE:             | LENGTH:            | TYPE:");
     for (const auto* entry : memmap_entries) {
         const char* type_str = nullptr;
         switch (entry->type) {
@@ -64,7 +65,7 @@ void initialize_physical_memory_manager(kstd::Span<limine_memmap_entry*> memmap_
             default:
                 type_str = "Unknown";
         }
-        console::println(Hex{entry->base}, " | ", Hex{entry->length}, " | ", type_str);
+        console::debug(Hex{entry->base}, " | ", Hex{entry->length}, " | ", type_str);
     }
 
     if (scratch_region == nullptr) {
@@ -72,7 +73,7 @@ void initialize_physical_memory_manager(kstd::Span<limine_memmap_entry*> memmap_
     }
 
     const uint64_t hhdm_offset = limine::hhdm_request.response->offset;
-    console::println("HHDM Offset: ", Hex{hhdm_offset});
+    console::debug("HHDM Offset: ", Hex{hhdm_offset});
 
     const kstd::Span<physical_memory_manager::MemoryMapEntry> memory_regions(
         reinterpret_cast<physical_memory_manager::MemoryMapEntry*>(scratch_region->base + hhdm_offset),
@@ -87,6 +88,25 @@ void initialize_physical_memory_manager(kstd::Span<limine_memmap_entry*> memmap_
     }
 
     physical_memory_manager::initialize(memory_regions, hhdm_offset);
+}
+
+void apply_command_line() {
+    const auto* response = limine::executable_cmdline_request.response;
+    if (response == nullptr) {
+        return;
+    }
+
+    kstd::Span<const char> value;
+    if (!cmdline::find(response->cmdline, "loglevel", value)) {
+        return;
+    }
+
+    console::Level level{};
+    if (console::parse_level(value, level)) {
+        console::set_log_level(level);
+    } else {
+        console::warn("Ignoring invalid loglevel in command line: ", response->cmdline);
+    }
 }
 
 void run_global_constructors() noexcept {
@@ -106,11 +126,13 @@ void initialize_kernel() {
     run_global_constructors();
 
     console::initialize();
-    console::println("Hello VikingOS!");
 
     if (!LIMINE_BASE_REVISION_SUPPORTED(limine::base_revision)) {
         panic("Limine base revision not supported!");
     }
+
+    apply_command_line();
+    console::info("Hello VikingOS!");
 
     if (limine::hhdm_request.response == nullptr) {
         panic("Limine HHDM request does not have a response!");

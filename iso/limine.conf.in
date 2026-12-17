@@ -1,5 +1,6 @@
-timeout: 0
+timeout: @LIMINE_TIMEOUT@
 
 /VikingOS
     protocol: limine
     path: boot():/boot/kernel.elf
+    cmdline: @LIMINE_CMDLINE@

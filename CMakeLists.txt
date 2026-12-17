@@ -29,6 +29,18 @@ set(VIKING_DEBUG_EXIT_PORT 0xF4)
 set(VIKING_DEBUG_EXIT_SUCCESS 0x10)
 set(VIKING_DEBUG_EXIT_FAILURE 0x11)
 
+# Ordered like console::Level; the index is passed to the kernel.
+set(VIKING_LOG_LEVELS debug info warn error)
+set(VIKING_LOG_MIN_LEVEL debug CACHE STRING "Lowest log level compiled into the kernel (${VIKING_LOG_LEVELS})")
+set_property(CACHE VIKING_LOG_MIN_LEVEL PROPERTY STRINGS ${VIKING_LOG_LEVELS})
+list(FIND VIKING_LOG_LEVELS "${VIKING_LOG_MIN_LEVEL}" VIKING_LOG_MIN_LEVEL_INDEX)
+if(VIKING_LOG_MIN_LEVEL_INDEX EQUAL -1)
+    message(FATAL_ERROR "VIKING_LOG_MIN_LEVEL must be one of: ${VIKING_LOG_LEVELS}")
+endif()
+
+set(VIKING_KERNEL_CMDLINE "loglevel=info" CACHE STRING "Command line Limine passes to the kernel")
+set(VIKING_TESTS_CMDLINE "loglevel=warn" CACHE STRING "Command line Limine passes to the test kernel")
+
 add_subdirectory(kernel)
 add_subdirectory(iso)
 
