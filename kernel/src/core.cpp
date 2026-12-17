@@ -3,10 +3,10 @@
 #include "arch/x86_64/gdt.hpp"
 #include "arch/x86_64/idt.hpp"
 #include "console.hpp"
-#include "kstd/span.hpp"
-#include "limine_requests.hpp"
 #include "debug.hpp"
 #include "framebuffer.hpp"
+#include "kstd/span.hpp"
+#include "limine_requests.hpp"
 #include "physical_memory_manager.hpp"
 
 using InitFunction = void (*)();
@@ -125,7 +125,7 @@ void initialize_kernel() {
             limine::memmap_request.response->entries,
             limine::memmap_request.response->entry_count));
 
-        if (limine::framebuffer_request.response == nullptr || limine::framebuffer_request.response->framebuffer_count < 1) {
+    if (limine::framebuffer_request.response == nullptr || limine::framebuffer_request.response->framebuffer_count < 1) {
         panic("Limine framebuffer request does not have a response!");
     }
 

@@ -1,6 +1,8 @@
 #pragma once
 #include "console.hpp"
 
+#include <stdint.h>
+
 // Define this in the executable
 [[noreturn]] void on_panic();
 

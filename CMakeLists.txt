@@ -28,11 +28,8 @@ include(cmake/limine.cmake)
 set(VIKING_DEBUG_EXIT_PORT 0xF4)
 set(VIKING_DEBUG_EXIT_SUCCESS 0x10)
 set(VIKING_DEBUG_EXIT_FAILURE 0x11)
-math(EXPR QEMU_SUCCESS_EXIT_CODE "(${VIKING_DEBUG_EXIT_SUCCESS} << 1) | 1")
 
 add_subdirectory(kernel)
 add_subdirectory(iso)
 
 include(cmake/qemu.cmake)
-include(cmake/run_qemu.cmake)
-include(cmake/run_qemu_tests.cmake)
