@@ -50,10 +50,10 @@ Checks: >
   -readability-magic-numbers,
   -readability-math-missing-parentheses
 
-HeaderFilterRegex: '/kernel/(src|include)/'
+HeaderFilterRegex: '/kernel/(include|src|test)/'
 
 CheckOptions:
-  bugprone-reserved-identifier.AllowedIdentifiers: '__init_array_start;__init_array_end'
+  bugprone-reserved-identifier.AllowedIdentifiers: '__init_array_start;__init_array_end;__kernel_tests_start;__kernel_tests_end'
   llvm-namespace-comment.ShortNamespaceLines: 1
   llvm-namespace-comment.SpacesBeforeComments: 1
   misc-const-correctness.WarnPointersAsValues: false
@@ -80,3 +80,4 @@ CheckOptions:
   readability-identifier-naming.GlobalConstantCase: UPPER_CASE
   readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
   readability-identifier-naming.GlobalVariableIgnoredRegexp: '^__.*'
+  readability-identifier-naming.GlobalConstantIgnoredRegexp: '^__.*'

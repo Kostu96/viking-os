@@ -1,9 +1,15 @@
 #pragma once
-#include "arch/x86_64/halt.hpp"
 #include "console.hpp"
+
+#include <stdint.h>
+
+// Define this in the executable
+[[noreturn]] void on_panic();
 
 template <typename... Args>
 [[noreturn]] void panic(const Args&... args) {
     console::println("PANIC: ", args...);
-    arch::x86_64::halt();
+    on_panic();
 }
+
+[[noreturn]] void debug_exit(uint8_t ret);

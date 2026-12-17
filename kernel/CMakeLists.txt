@@ -1,9 +1,13 @@
-add_executable(kernel
+# --- kernel_core --- #
+add_library(kernel_core OBJECT
+    include/arch/x86_64/halt.hpp
     include/kstd/array.hpp
     include/kstd/span.hpp
+    include/console.hpp
+    include/core.hpp
+    include/debug.hpp
     src/arch/x86_64/gdt.cpp
     src/arch/x86_64/gdt.hpp
-    src/arch/x86_64/halt.hpp
     src/arch/x86_64/idt.cpp
     src/arch/x86_64/idt.hpp
     src/arch/x86_64/interrupts.S
@@ -13,32 +17,38 @@ add_executable(kernel
     src/libk/string.c
     src/libk/string.h
     src/console.cpp
-    src/console.hpp
+    src/core.cpp
+    src/debug.cpp
     src/framebuffer.cpp
     src/framebuffer.hpp
-    src/kernel_main.cpp
     src/limine_requests.cpp
     src/limine_requests.hpp
-    src/panic.hpp
     src/physical_memory_manager.cpp
     src/physical_memory_manager.hpp
 )
 
-target_include_directories(kernel PRIVATE
+target_include_directories(kernel_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_include_directories(kernel_core PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
-target_include_directories(kernel SYSTEM PRIVATE
+target_include_directories(kernel_core SYSTEM PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/boot/include
 )
 
-set_target_properties(kernel PROPERTIES
-    OUTPUT_NAME kernel.elf
-    LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/linker.ld
+target_compile_definitions(kernel_core PUBLIC
+    VIKING_DEBUG_EXIT_SUCCESS=${VIKING_DEBUG_EXIT_SUCCESS}
+    VIKING_DEBUG_EXIT_FAILURE=${VIKING_DEBUG_EXIT_FAILURE}
 )
 
-target_compile_options(kernel PRIVATE
+target_compile_definitions(kernel_core PRIVATE
+    VIKING_DEBUG_EXIT_PORT=${VIKING_DEBUG_EXIT_PORT}
+)
+
+target_compile_options(kernel_core PUBLIC
     -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Werror
     -mcmodel=kernel
     -mno-red-zone
@@ -47,9 +57,35 @@ target_compile_options(kernel PRIVATE
     $<$<COMPILE_LANGUAGE:CXX>:-fno-rtti -fno-threadsafe-statics -fno-c++-static-destructors -Wglobal-constructors>
 )
 
-target_link_options(kernel PRIVATE
+set_target_properties(kernel_core PROPERTIES
+    INTERFACE_LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/linker.ld
+)
+
+
+target_link_options(kernel_core INTERFACE
     -fuse-ld=lld
     -nostdlib
     -static
     -T ${CMAKE_CURRENT_SOURCE_DIR}/linker.ld
+)
+
+# --- kernel --- #
+add_executable(kernel src/kernel_main.cpp)
+
+target_link_libraries(kernel PRIVATE kernel_core)
+
+set_target_properties(kernel PROPERTIES
+    OUTPUT_NAME kernel.elf
+)
+
+# --- kernel_tests --- #
+add_executable(kernel_tests
+    test/ktest.hpp
+    test/test_main.cpp
+)
+
+target_link_libraries(kernel_tests PRIVATE kernel_core)
+
+set_target_properties(kernel_tests PROPERTIES
+    OUTPUT_NAME kernel_tests.elf
 )

@@ -1,8 +1,8 @@
 #include "idt.hpp"
 
 #include "console.hpp"
+#include "debug.hpp"
 #include "gdt.hpp"
-#include "panic.hpp"
 
 extern "C" const uint64_t ISR_STUB_TABLE[32];
 

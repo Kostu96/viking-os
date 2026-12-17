@@ -33,6 +33,12 @@ SECTIONS
         __init_array_end = .;
     } :rodata
 
+    .kernel_tests : ALIGN(8) {
+        __kernel_tests_start = .;
+        KEEP(*(.kernel_tests))
+        __kernel_tests_end = .;
+    } :rodata
+
     .data : ALIGN(CONSTANT(MAXPAGESIZE)) {
         *(.data*)
     } :data

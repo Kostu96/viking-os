@@ -1,5 +1,3 @@
-# --- QEMU UEFI test target ---
-
 # Split (CODE + VARS) OVMF pairs — the modern default. Try the 4M variants
 # first because they're what current distros ship and support Secure Boot.
 set(OVMF_SPLIT_HINTS
@@ -44,39 +42,20 @@ if(NOT OVMF_FIRMWARE)
 endif()
 
 if(NOT OVMF_FIRMWARE)
-    message(WARNING
-        "OVMF firmware not found. Install 'ovmf' (Debian/Ubuntu) or "
-        "'edk2-ovmf' (Arch/CachyOS). The 'run-uefi' target will fail."
-    )
+    message(WARNING "OVMF firmware not found. Install 'ovmf' (Debian/Ubuntu)")
 endif()
 
-# Build the pflash / -bios arguments
 if(OVMF_FIRMWARE STREQUAL "split")
-    set(OVMF_VARS_LOCAL "${CMAKE_BINARY_DIR}/OVMF_VARS.fd")
-    add_custom_command(
-        OUTPUT "${OVMF_VARS_LOCAL}"
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                "${OVMF_VARS}" "${OVMF_VARS_LOCAL}"
-        DEPENDS "${OVMF_VARS}"
-        COMMENT "Resetting writable OVMF variable store"
-        VERBATIM
-    )
-    add_custom_target(run-uefi-vars DEPENDS "${OVMF_VARS_LOCAL}")
-    set(OVMF_ARGS
+    set(QEMU_FIRMWARE_ARGS
         -drive "if=pflash,format=raw,readonly=on,file=${OVMF_CODE}"
-        -drive "if=pflash,format=raw,file=${OVMF_VARS_LOCAL}"
+        -drive "if=pflash,format=raw,snapshot=on,file=${OVMF_VARS}"
     )
-    set(OVMF_DEPENDENCIES run-uefi-vars)
     message(STATUS "OVMF: split firmware — CODE=${OVMF_CODE}, VARS=${OVMF_VARS}")
 elseif(OVMF_FIRMWARE)
-    set(OVMF_ARGS -bios "${OVMF_FIRMWARE}")
-    set(OVMF_DEPENDENCIES "")
+    set(QEMU_FIRMWARE_ARGS -bios "${OVMF_FIRMWARE}")
     message(STATUS "OVMF: combined firmware — ${OVMF_FIRMWARE}")
 endif()
 
-# Detect KVM: device node alone is a false positive in WSL; require the
-# CPU-specific module directory to exist, which only happens after
-# kvm_amd/kvm_intel has successfully initialized.
 set(QEMU_ACCEL "")
 if(EXISTS "/dev/kvm" AND (EXISTS "/sys/module/kvm_amd" OR EXISTS "/sys/module/kvm_intel"))
     set(QEMU_ACCEL -enable-kvm -cpu host)
@@ -86,19 +65,45 @@ else()
     message(STATUS "QEMU: KVM unavailable, using TCG emulation")
 endif()
 
-message(STATUS "ISO file: ${ISO_FILE}")
+find_program(QEMU_EXECUTABLE qemu-system-x86_64)
+if(NOT QEMU_EXECUTABLE)
+    message(WARNING "qemu-system-x86_64 not found. QEMU targets and tests will fail.")
+endif()
 
-add_custom_target(run-uefi
-    COMMAND qemu-system-x86_64
-        ${QEMU_ACCEL}
+set(QEMU_COMMON_ARGS
+    ${QEMU_ACCEL}
+    -m 512M
+    ${QEMU_FIRMWARE_ARGS}
+    -device isa-debug-exit,iobase=${VIKING_DEBUG_EXIT_PORT},iosize=0x01
+    -no-reboot
+)
+
+add_custom_target(run_qemu
+    COMMAND ${QEMU_EXECUTABLE}
+        ${QEMU_COMMON_ARGS}
         -cdrom "${ISO_FILE}"
-        -m 512M
-        ${OVMF_ARGS}
         -serial stdio
-        -no-reboot
         -no-shutdown
-    DEPENDS iso ${OVMF_DEPENDENCIES}
+    DEPENDS kernel_iso
     COMMENT "Booting ${ISO_FILE} under UEFI in QEMU"
     USES_TERMINAL
     VERBATIM
 )
+
+set(QEMU_TESTS_TIMEOUT 90)
+math(EXPR QEMU_TESTS_SUCCESS_EXIT_CODE "(${VIKING_DEBUG_EXIT_SUCCESS} << 1) | 1")
+math(EXPR QEMU_TESTS_CTEST_TIMEOUT "${QEMU_TESTS_TIMEOUT} + 30")
+
+add_test(NAME kernel_tests
+    COMMAND ${CMAKE_COMMAND}
+        -DSUCCESS_EXIT_CODE=${QEMU_TESTS_SUCCESS_EXIT_CODE}
+        -DTIMEOUT=${QEMU_TESTS_TIMEOUT}
+        -P ${CMAKE_CURRENT_LIST_DIR}/scripts/check_qemu_exit.cmake
+        --
+        ${QEMU_EXECUTABLE}
+        ${QEMU_COMMON_ARGS}
+        -cdrom "${TESTS_ISO_FILE}"
+        -display none
+        -serial stdio
+)
+set_tests_properties(kernel_tests PROPERTIES TIMEOUT ${QEMU_TESTS_CTEST_TIMEOUT})
