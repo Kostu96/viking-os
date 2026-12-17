@@ -50,7 +50,7 @@ Checks: >
   -readability-magic-numbers,
   -readability-math-missing-parentheses
 
-HeaderFilterRegex: '/kernel/(include|src|test)/'
+HeaderFilterRegex: '/kernel/(src|test)/'
 
 CheckOptions:
   bugprone-reserved-identifier.AllowedIdentifiers: '__init_array_start;__init_array_end;__kernel_tests_start;__kernel_tests_end'

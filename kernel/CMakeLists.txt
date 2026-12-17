@@ -1,24 +1,24 @@
 # --- kernel_core --- #
 add_library(kernel_core OBJECT
-    include/arch/x86_64/halt.hpp
-    include/kstd/array.hpp
-    include/kstd/span.hpp
-    include/console.hpp
-    include/core.hpp
-    include/debug.hpp
     src/arch/x86_64/gdt.cpp
     src/arch/x86_64/gdt.hpp
+    src/arch/x86_64/halt.hpp
     src/arch/x86_64/idt.cpp
     src/arch/x86_64/idt.hpp
     src/arch/x86_64/interrupts.S
     src/arch/x86_64/io.hpp
     src/drivers/uart16550.cpp
     src/drivers/uart16550.hpp
+    src/kstd/array.hpp
+    src/kstd/span.hpp
     src/libk/string.c
     src/libk/string.h
     src/console.cpp
+    src/console.hpp
     src/core.cpp
+    src/core.hpp
     src/debug.cpp
+    src/debug.hpp
     src/framebuffer.cpp
     src/framebuffer.hpp
     src/limine_requests.cpp
@@ -28,14 +28,10 @@ add_library(kernel_core OBJECT
 )
 
 target_include_directories(kernel_core PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
-
-target_include_directories(kernel_core PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
-target_include_directories(kernel_core SYSTEM PRIVATE
+target_include_directories(kernel_core SYSTEM PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/boot/include
 )
 
